@@ -1,6 +1,6 @@
 # arXiv submission build: same as decomposition-pilot.meta.yaml without the working-draft label.
 # Build: META=decomposition-pilot.arxiv.meta.yaml PDF_OUT=<path>.pdf ./render.sh
-# PDF-only metadata for the arXiv (arkheion) title block — see render.sh / arxiv.typ.
+# PDF-only metadata for the title block — see render.sh / arxiv.typ.
 # The committed .md keeps title/author/abstract as body content so GitHub renders
 # them; the PDF builds its title block from this file instead. The *abstract* is
 # NOT here: render.sh extracts it from the .md (single source for the long prose).

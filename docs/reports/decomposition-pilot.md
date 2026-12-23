@@ -794,6 +794,10 @@ is special-casing that follows a failure report and is mostly labeled in the cod
 the reduction comes from content that applies to that behavior, most of it from one rule, and the
 results do not show an effect on covert action.
 
+## Acknowledgments
+
+This work is supported by a grant from [BlueDot Impact](https://bluedot.org).
+
 ## Use of AI tools
 
 Claude (Anthropic), used through Claude Code, wrote experiment and analysis code, ran the

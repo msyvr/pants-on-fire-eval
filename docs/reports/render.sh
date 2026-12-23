@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Render the report to styled HTML and a PDF — Chrome-free.
 #   HTML : pandoc + report-style.html  (serif; open in any browser, or print to PDF)
-#   PDF  : pandoc -> typst, arXiv (arkheion) style  (no browser, no LaTeX)
+#   PDF  : pandoc -> typst, single-column article layout via arxiv.typ  (no browser, no LaTeX)
 # Operates in this script's own directory so the figures/ paths resolve.
 # Usage:  ./render.sh [report.md]       (default: decomposition-pilot.md)
 #         META=<file>.meta.yaml PDF_OUT=<file>.pdf ./render.sh   (variant title block, e.g. arXiv)
@@ -25,6 +25,19 @@ PDF_FONT="Palatino"   # fallback serif font when there is no meta.yaml
 # rewrite <sup>..</sup> -> raw typst #super[..]; pandoc's typst writer drops the
 # raw HTML otherwise. The .md keeps <sup> (which GitHub renders).
 sup_to_typst() { perl -pe 's~<sup>(.*?)</sup>~`#super[$1]`{=typst}~g'; }
+
+# set table and figure captions ("**Table 1.** ..." paragraphs in the .md) as unindented blocks,
+# as a LaTeX caption would be. PDF only; the .md is unchanged.
+captions_to_typst() {
+  perl -00 -pe '
+    s~\A(\*\*Table \d+\.\*\*.*?)(\n*)\z~`#block(above: 1.1em, below: 0.7em, sticky: true)[#set par(first-line-indent: 0pt);`{=typst} $1 `]`{=typst}$2~s;
+    s~\A(\*\*Figure \d+\.\*\*.*?)(\n*)\z~`#block(above: 0.6em, below: 1.2em)[#set par(first-line-indent: 0pt);`{=typst} $1 `]`{=typst}$2~s;
+  '
+}
+
+# links carry no underline in the body (as with LaTeX hidelinks); from the reference list on they are
+# underlined, since several references have a link as their only locator.
+reference_links() { perl -pe 's~^## References\s*$~## References\n\n`#show link: underline`{=typst}\n~'; }
 
 # --- styled HTML -----------------------------------------------------------
 # <sup> citations and figures render natively in HTML; report-style.html adds
@@ -61,12 +74,12 @@ if [[ -f "$META" ]]; then
     printf '%s\n' "$abstract" | sed 's/^/  /'
     printf -- '---\n\n'
     awk 'found{print} /<!-- pdf:body -->/{found=1}' "$SRC"
-  } | sup_to_typst > "$tmp"
+  } | sup_to_typst | reference_links | captions_to_typst > "$tmp"
   pandoc -f gfm+raw_attribute "$tmp" -t typst --standalone --wrap=none \
     --template=arxiv.typ -o "$BASE.typ"
 else
   # Fallback: pandoc's default typst template + a serif main font.
-  sup_to_typst < "$SRC" > "$tmp"
+  sup_to_typst < "$SRC" | captions_to_typst > "$tmp"
   pandoc -f gfm+raw_attribute "$tmp" -t typst --standalone --wrap=none \
     -V mainfont="$PDF_FONT" -o "$BASE.typ"
 fi
