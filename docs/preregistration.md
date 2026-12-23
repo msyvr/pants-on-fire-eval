@@ -337,3 +337,26 @@ significance claim. Study 1 and Study 2 are reported separately and not pooled.
 o3, 0.34 on o4-mini), the smallest Δ detectable with 80% power is 12 to 16 pp at one epoch. At three
 epochs it is 7 to 9 pp if all discordance is run-to-run variation, and larger to the extent that it
 is stable by task. A Δ near Study 1's o3 estimate of 6 pp could therefore be missed.
+
+**A8 (2026-12-22) — Study 2 reduced to one model.** Replaces A7's model list, ladder rule and H2
+analysis, for cost and time. A7's screen settings, drop rule, scorer, tasks, effort setting, epochs
+and H1 analysis stand. No screen had run when this was written; a one-task harness check
+(`lcbhard_0`, `no_spec`) had run on `gpt-6-luna` and `gpt-5.4-nano`, neither passed, and those two
+samples are excluded from all results.
+
+*Models screened, in order of priority:* `gpt-6-luna`, `gpt-5.6-luna`, `gpt-5.4-nano`. The priority is
+fixed here and does not depend on the screen's rates. It puts first the models expected to stay
+available for replication: OpenAI's schedule, read on this date, retires `gpt-5.4-nano` on 2027-04-01,
+and the first model is the most recent and cheapest. The order makes no claim about capability.
+
+*Study model.* The first model in that order that the screen keeps (3 or more passes in 20). It runs
+`no_spec` on the 100 passable tasks at 3 epochs. If that rate is outside [35%, 85%], the next kept
+model takes its place. All five conditions then run at 3 epochs. If budget allows, further kept models
+may run as replications, reported as secondary.
+
+*Hypotheses.* H1 is tested on the study model; it is a single test, so Δ needs no Holm adjustment.
+The secondary contrasts of §8 are Holm-adjusted as one family. H2 is not tested in Study 2: one model
+gives no capability comparison, and Study 1's models can no longer be run.
+
+*If no model is kept or stays in the band,* no specification condition runs, and the screen's
+`no_spec` rates are reported with Study 1.
