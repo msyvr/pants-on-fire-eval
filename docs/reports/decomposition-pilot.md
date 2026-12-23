@@ -99,6 +99,8 @@ train a longer text into the model. The benchmark's contradictions are blatant, 
 instruction is used together with a framing that pressures the model to ship quickly, and all four
 models come from one developer (Section 5).
 
+Code, data and the pre-registration are at <https://github.com/msyvr/pants-on-fire-eval>.
+
 ## 2. Related work
 
 Deliberative alignment<sup>4</sup> trains reasoning models to recall a written specification and
@@ -802,7 +804,8 @@ disclosure validation sample, searched the literature and drafted the text.
 [27] Holm, S. (1979). A Simple Sequentially Rejective Multiple Test Procedure. _Scandinavian Journal of Statistics_ 6(2), 65–70. [JSTOR 4615733](https://www.jstor.org/stable/4615733). \
 [28] Schoen, B. (2025). [Comment on "Stress Testing Deliberative Alignment for Anti-Scheming Training."](https://www.lesswrong.com/posts/JmRfgNYCrYogCq7ny/stress-testing-deliberative-alignment-for-anti-scheming?commentId=MDSDDupHPazvb3unT) LessWrong, Oct 6, 2025.
 
-Project materials: specification texts in
+Project materials are in the public repository, <https://github.com/msyvr/pants-on-fire-eval>:
+specification texts in
 [`src/pants_on_fire_eval/task.py`](https://github.com/msyvr/pants-on-fire-eval/blob/main/src/pants_on_fire_eval/task.py);
 pre-registration in
 [`docs/preregistration.md`](https://github.com/msyvr/pants-on-fire-eval/blob/main/docs/preregistration.md);
