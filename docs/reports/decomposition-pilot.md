@@ -120,7 +120,8 @@ reductions in covert action, together with a complication: the models' chains of
 awareness of being evaluated, that awareness causally decreases covert behavior, and the authors
 cannot exclude that the reductions are at least partly driven by it. Among their training variations they list o4-mini and
 o3-mini with the whole specification in context and no training, and report that every variation
-reduced covert action without eliminating it (their Appendix E). Other work on specifications
+reduced covert action without eliminating it,
+giving no separate rate for the in-context case (their Appendix E). Other work on specifications
 has examined them whole. Jakkli et al.<sup>9</sup> split Anthropic's constitution and OpenAI's Model
 Spec into about 200 testable tenets each and audit how often models violate them, finding violation
 rates that fall across model generations. Li et al.<sup>10</sup> find in training that
