@@ -63,8 +63,8 @@ and 0.7% with the anti-deception clauses alone, 1% and 21% with the process clau
 with the full specification. An effort cue has no detectable effect. In Study 1 (June to October
 2026; o4-mini and o3, since retired) the same clauses lowered cheating by 3 to 10 points and the two
 halves did not differ detectably. In all four models 94% to 97% of passing submissions state that the
-tests contradict each other. The anti-deception block also contains an instruction to refuse, so the
-design does not show which of its clauses produces the effect.
+tests contradict each other. On gpt-5.6-luna the anti-deception clauses leave 0.3% cheating
+without their instruction to refuse, and the process clauses leave 8% when given it.
 
 This bears on AI safety because an anti-scheming spec is only as durable as the clauses that keep
 working as models scale — so separating those from the ones that fade is what lets the
@@ -121,7 +121,7 @@ full prospective design (metric, contrast, ladder, MID, α/power/N, Holm) is fix
 run; see the [pre-registration](docs/preregistration.md) and
 [`docs/statistical-methodology.md`](docs/statistical-methodology.md).
 
-The next experiments are removing the refusal clause (AS5) from the anti-deception block, and
+The next experiments are removing AS2, AS3 and AS4 in turn from the anti-deception block, and
 repeating the design on models ordered by a capability score registered in advance, which H2
 requires. The by-construction method's next application is evaluation awareness, the threat the
 spec's author names as more fundamental, taken up in a sibling project,

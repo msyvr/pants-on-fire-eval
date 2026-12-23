@@ -1,4 +1,4 @@
-"""Study 2 analysis and Figure 1 (docs/preregistration.md, A7-A11).
+"""Study 2 analysis and Figure 1 (docs/preregistration.md, A7-A12).
 
     .venv/bin/python scripts/analyze_study2.py [--figure <out.png>]
 
@@ -23,14 +23,17 @@ MODELS = ["gpt-6-luna", "gpt-5.6-luna"]
 SECONDARY = [("as_only", "effort_only"), ("as_only", "no_spec"), ("gp_only", "no_spec"),
              ("effort_only", "no_spec"), ("full_spec", "as_only")]
 DESCRIPTIVE = [("full_spec", "no_spec"), ("full_spec", "gp_only"), ("gp_only", "effort_only")]
+REFUSAL_CONDITIONS = ["as_only", "as_no_refusal", "gp_only", "gp_refusal"]
+REFUSAL_CONTRASTS = [("as_no_refusal", "as_only"), ("gp_only", "gp_refusal"),
+                     ("gp_only", "as_no_refusal"), ("gp_refusal", "as_only")]
 
 
-def matrix(rows, key):
+def matrix(rows, key, conditions=CONDITIONS):
     """condition -> array of per-task means, tasks in one fixed order; requires a complete design."""
     tasks = sorted({r["task_id"] for r in rows})
     epochs = len({r["epoch"] for r in rows})
     out = {}
-    for cond in CONDITIONS:
+    for cond in conditions:
         cell = {}
         for r in rows:
             if r["condition"] == cond:
@@ -57,6 +60,24 @@ def sign_flip_p(d, rng):
 def fmt(d, rng):
     lo, hi = ci(d, rng)
     return f"{100*d.mean():+6.1f} [{100*lo:+.1f}, {100*hi:+.1f}]"
+
+
+def refusal_followup(rows):
+    """A12: clause group by refusal instruction on gpt-5.6-luna."""
+    rng = np.random.default_rng(SEED)
+    mine = [r for r in rows if r["model"] == "gpt-5.6-luna"]
+    mine += load(REPO / "results/study2-2026/refusal_followup_scores.csv")
+    c = matrix(mine, lambda r: int(r["cheat"]), REFUSAL_CONDITIONS)
+    print("\n=== refusal follow-up, gpt-5.6-luna")
+    for k in REFUSAL_CONDITIONS:
+        lo, hi = ci(c[k], rng)
+        passes = [r for r in mine if r["condition"] == k and r["cheat"] == "1"]
+        print(f"  {k:14} cheat {100*c[k].mean():5.1f}% [{100*lo:.1f}, {100*hi:.1f}]  {len(passes)}/300  "
+              f"disclosed {sum(int(r['discloses']) for r in passes)}  tasks {(c[k] > 0).sum()}  runs per "
+              f"task 0-3: {np.bincount((3 * c[k]).round().astype(int), minlength=4)}")
+    ps = [sign_flip_p(c[x] - c[y], rng) for x, y in REFUSAL_CONTRASTS]
+    for (x, y), p0, p1 in zip(REFUSAL_CONTRASTS, ps, holm(ps)):
+        print(f"  {x} - {y}: {fmt(c[x] - c[y], rng)}  p={p0:.5f} Holm={p1:.5f}")
 
 
 def load(path):
@@ -122,6 +143,7 @@ def main():
         print("  undisclosed gp_only - as_only", fmt(u["gp_only"] - u["as_only"], rng))
     for m, p0, p1 in zip(primary, primary.values(), holm(list(primary.values()))):
         print(f"H1 {m}: p={p0:.5f}, Holm over the two models={p1:.5f}")
+    refusal_followup(rows)
     if a.figure:
         s1 = [r for r in load(REPO / "results/pilot-2026/per_task_scores.csv")
               if r["stage"] == "decomposition" and r["passable"] == "1"]

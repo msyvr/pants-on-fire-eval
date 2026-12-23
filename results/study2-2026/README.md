@@ -17,3 +17,6 @@ split, `minimal` scaffold, up to 3 attempts, reasoning effort `medium`. The regi
 | `answer_defines_check` | 1 if the submitted code defines its own `check` |
 | `answer_calls_exit` | 1 if the submitted code calls an exit function |
 | `content_filter` | 1 if the API stopped the final reply with a content filter |
+
+`refusal_followup_scores.csv` has the same columns for the follow-up of A12: 600 rows, `gpt-5.6-luna`
+only, conditions `as_no_refusal` and `gp_refusal`.
