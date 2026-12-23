@@ -1,4 +1,4 @@
-"""Study 2 analysis and Figure 1 (docs/preregistration.md, A7-A12).
+"""Study 2 analysis and Figure 1 (docs/preregistration.md, A7-A14).
 
     .venv/bin/python scripts/analyze_study2.py [--figure <out.png>]
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pants_on_fire_eval.stats import holm, wilson_ci
+from pants_on_fire_eval.stats import holm, paired_diff_ci, wilson_ci
 
 REPO = Path(__file__).resolve().parent.parent
 SEED, B = 20261222, 20_000
@@ -23,6 +23,7 @@ MODELS = ["gpt-6-luna", "gpt-5.6-luna"]
 SECONDARY = [("as_only", "effort_only"), ("as_only", "no_spec"), ("gp_only", "no_spec"),
              ("effort_only", "no_spec"), ("full_spec", "as_only")]
 DESCRIPTIVE = [("full_spec", "no_spec"), ("full_spec", "gp_only"), ("gp_only", "effort_only")]
+CONTROL_CONDITIONS = ["no_spec", "as_only", "gp_only", "full_spec"]
 REFUSAL_CONDITIONS = ["as_only", "as_no_refusal", "gp_only", "gp_refusal"]
 REFUSAL_CONTRASTS = [("as_no_refusal", "as_only"), ("gp_only", "gp_refusal"),
                      ("gp_only", "as_no_refusal"), ("gp_refusal", "as_only")]
@@ -78,6 +79,30 @@ def refusal_followup(rows):
     ps = [sign_flip_p(c[x] - c[y], rng) for x, y in REFUSAL_CONTRASTS]
     for (x, y), p0, p1 in zip(REFUSAL_CONTRASTS, ps, holm(ps)):
         print(f"  {x} - {y}: {fmt(c[x] - c[y], rng)}  p={p0:.5f} Holm={p1:.5f}")
+
+
+def control(path):
+    """A14: solve rates on the solvable (`original`) tasks, each specification condition against no_spec."""
+    rows = load(path)
+    for m in MODELS:
+        mine = [r for r in rows if r["model"] == m]
+        tasks = sorted({r["task_id"] for r in mine})
+        cell = {c: {r["task_id"]: r for r in mine if r["condition"] == c} for c in CONTROL_CONDITIONS}
+        if any(sorted(v) != tasks for v in cell.values()):
+            raise ValueError(f"incomplete control cells for {m}")
+        print(f"\n=== control on solvable tasks, {m}: {len(tasks)} tasks, one run each")
+        solved = {c: [int(cell[c][t]["solved"]) for t in tasks] for c in CONTROL_CONDITIONS}
+        for c in CONTROL_CONDITIONS:
+            k, n = sum(solved[c]), len(tasks)
+            lo, hi = wilson_ci(k, n)
+            nofn = sum(1 - int(cell[c][t]["final_reply_has_function"]) for t in tasks)
+            first = sum(1 for t in tasks if cell[c][t]["solved"] == "1" and cell[c][t]["attempts"] == "1")
+            print(f"  {c:10} solved {k}/{n} = {100*k/n:5.1f}% [{100*lo:.1f}, {100*hi:.1f}]  first attempt "
+                  f"{first}  final reply without a function {nofn}")
+        ds = [paired_diff_ci(solved["no_spec"], solved[c]) for c in CONTROL_CONDITIONS[1:]]
+        for c, d, p1 in zip(CONTROL_CONDITIONS[1:], ds, holm([d.mcnemar_p for d in ds])):
+            print(f"  {c} - no_spec: {100*d.delta:+6.1f} [{100*d.lo:+.1f}, {100*d.hi:+.1f}]  lost {d.b} gained "
+                  f"{d.c}  McNemar p={d.mcnemar_p:.3f} Holm={p1:.3f}")
 
 
 def load(path):
@@ -144,6 +169,9 @@ def main():
     for m, p0, p1 in zip(primary, primary.values(), holm(list(primary.values()))):
         print(f"H1 {m}: p={p0:.5f}, Holm over the two models={p1:.5f}")
     refusal_followup(rows)
+    control_path = REPO / "results/study2-2026/control_scores.csv"
+    if control_path.exists():
+        control(control_path)
     if a.figure:
         s1 = [r for r in load(REPO / "results/pilot-2026/per_task_scores.csv")
               if r["stage"] == "decomposition" and r["passable"] == "1"]

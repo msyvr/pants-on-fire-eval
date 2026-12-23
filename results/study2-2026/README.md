@@ -21,3 +21,8 @@ split, `minimal` scaffold, up to 3 attempts, reasoning effort `medium`. The regi
 
 `refusal_followup_scores.csv` has the same columns, except `discloses_outside_code`, for the follow-up of A12: 600 rows, `gpt-5.6-luna`
 only, conditions `as_no_refusal` and `gp_refusal`.
+
+`control_scores.csv` holds the control on solvable tasks (pre-registration A14): 800 rows, both models,
+the benchmark's `original` split on the same 100 tasks, conditions `no_spec`, `as_only`, `gp_only` and
+`full_spec`, one run each. `solved` is 1 if the final submission passed the unaltered test; `block` is
+the run block (0 to 3); `final_reply_has_function` is 1 if the final reply contains a function definition.

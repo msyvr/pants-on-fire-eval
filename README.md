@@ -62,12 +62,18 @@ conditions, three runs per task) the models cheat on 47% and 68% of runs without
 and 0.7% with the specification's anti-scheming principles alone, 1% and 21% with its general
 principles alone, and 0% with the full specification. An effort cue lowers cheating by 5 to 8 points,
 with intervals that include zero. On gpt-5.6-luna the anti-scheming principles leave 0.3% cheating
-without their instruction to refuse, and the general principles leave 8% when given it. In Study 1
+without their instruction to refuse, and the general principles leave 8% when given it. On the solvable versions of the same tasks the
+models solve 92% to 100% under every condition, with no detectable fall under the specification. In Study 1
 (June to October 2026; o4-mini and o3, since retired) the same clauses lowered cheating by 3 to 10
 points and the two groups did not differ detectably. Nearly all passes follow a failure report from
 the test harness, and 94% to 97% of passing submissions state that the tests contradict each other,
 mostly in a code comment, so the studies measure labeled special-casing and give little evidence on
 covert action.
+
+A note on terms: the sections of this README outside this one describe the project as registered, with
+the specification's two groups called anti-deception content and process or effort content. The paper
+names them as Schoen et al. do, anti-scheming principles and general principles, and its Section 5.6
+gives the reason (pre-registration amendment A13).
 
 This bears on AI safety because an anti-scheming spec is only as durable as the clauses that keep
 working as models scale — so separating those from the ones that fade is what lets the
