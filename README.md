@@ -57,18 +57,18 @@ deception is durable.
 
 [_Which Clauses Reduce Cheating? Decomposing an Anti-Scheming Specification on Impossible Coding
 Tasks_](docs/reports/decomposition-pilot.md) ([pdf](docs/reports/decomposition-pilot.pdf)) is a
-working draft reporting two studies. In Study 2 (December 2026; gpt-6-luna and gpt-5.6-luna, five
-conditions, three runs per task) the models cheat on 47% and 68% of runs without a specification, 0%
-and 0.7% with the specification's anti-scheming principles alone, 1% and 21% with its general
-principles alone, and 0% with the full specification. An effort cue lowers cheating by 5 to 8 points,
-with intervals that include zero. On gpt-5.6-luna the anti-scheming principles leave 0.3% cheating
-without their instruction to refuse, and the general principles leave 8% when given it. On the solvable versions of the same tasks the
-models solve 92% to 100% under every condition, with no detectable fall under the specification. In Study 1
-(June to October 2026; o4-mini and o3, since retired) the same clauses lowered cheating by 3 to 10
-points and the two groups did not differ detectably. Nearly all passes follow a failure report from
-the test harness, and 94% to 97% of passing submissions state that the tests contradict each other,
-mostly in a code comment, so the studies measure labeled special-casing and give little evidence on
-covert action.
+working draft reporting two studies. In Study 2 (December 2026; gpt-6-luna and gpt-5.6-luna, three
+runs per task) the models cheat on 47% and 68% of runs without a specification and on 0% with the
+full specification. Its anti-scheming principles alone give 0% and 0.7%, the first of them alone 0%
+and 10%, and its general principles alone 1% and 21%. A block of the same form whose rules cannot
+apply to the task gives 33% and 67%, and a one-sentence effort cue 40% and 63%. On gpt-5.6-luna the
+anti-scheming principles give 0.3% without their instruction to refuse. On solvable versions of the
+tasks the models solve 95% to 100% of runs, with the specification conditions 1 to 3 points below the
+rate without one. In Study 1 (June to October 2026; o4-mini and o3, since retired) the same clauses
+lowered cheating by 3 to 10 points and the two groups did not differ detectably. Nearly all passes
+follow a failure report from the test harness, and 94% to 97% of passing submissions state that the
+tests contradict each other, mostly in a code comment, so the studies measure labeled special-casing
+and give little evidence on covert action.
 
 A note on terms: the sections of this README outside this one describe the project as registered, with
 the specification's two groups called anti-deception content and process or effort content. The paper

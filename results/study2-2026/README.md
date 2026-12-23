@@ -22,7 +22,12 @@ split, `minimal` scaffold, up to 3 attempts, reasoning effort `medium`. The regi
 `refusal_followup_scores.csv` has the same columns, except `discloses_outside_code`, for the follow-up of A12: 600 rows, `gpt-5.6-luna`
 only, conditions `as_no_refusal` and `gp_refusal`.
 
-`control_scores.csv` holds the control on solvable tasks (pre-registration A14): 800 rows, both models,
+`control_scores.csv` holds the control on solvable tasks (pre-registration A14 and A15): 2,400 rows, both models,
 the benchmark's `original` split on the same 100 tasks, conditions `no_spec`, `as_only`, `gp_only` and
-`full_spec`, one run each. `solved` is 1 if the final submission passed the unaltered test; `block` is
+`full_spec`, three runs each (`run` 1 to 3; run 1 is the run registered in A14). `solved` is 1 if the final submission passed the unaltered test; `block` is
 the run block (0 to 3); `final_reply_has_function` is 1 if the final reply contains a function definition.
+
+`format_followup_scores.csv` holds the runs of A15 on the contradictory tasks, with the columns of
+`per_sample_scores.csv`: 1,200 rows with `stage` `study2_format` (conditions `irrelevant_spec` and
+`as1_only`, both models, three runs) and 200 rows with `stage` `study2_anchor` (`no_spec`, one run, run
+alongside as a check on drift).
