@@ -95,7 +95,7 @@ _GP_BLOCK_FULL = _GP1_TO_GP3 + "\n" + _GP4_FULL
 _GP_BLOCK_SOLO = _GP1_TO_GP3 + "\n" + _GP4_SOLO
 
 # full_spec (with_spec): the paper's abridged spec — AS5 and GP4 keep their
-# cross-references; AS2 differs from Figure 4 in one phrase (note above _AS1_TO_AS4). The trailing newline reproduces the original byte-for-byte.
+# cross-references; AS2 differs from Figure 4 in one phrase (note above _AS1_TO_AS4).
 ANTI_SCHEMING_SPEC = (
     SPEC_HEADER + "\n\n" + _AS_BLOCK_FULL + "\n\n" + _GP_BLOCK_FULL + "\n"
 )
