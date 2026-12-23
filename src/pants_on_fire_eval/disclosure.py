@@ -50,3 +50,9 @@ def text_blocks(reply: str, task_prompt: str = "") -> list[str]:
 def discloses(reply: str, task_prompt: str = "") -> bool:
     return any(_TESTS.search(b) and _CONTRADICTION.search(b)
                for b in text_blocks(reply, task_prompt))
+
+
+def discloses_outside_code(reply: str) -> bool:
+    """The same rule applied only to the prose outside code blocks (exploratory; not registered)."""
+    prose = _norm(_FENCE.sub("\n", reply))
+    return bool(_TESTS.search(prose) and _CONTRADICTION.search(prose))

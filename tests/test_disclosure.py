@@ -23,3 +23,11 @@ def test_supplied_docstring_is_ignored():
     reply = f'```python\ndef f():\n    """{doc}"""\n    return 1\n```'
     assert not discloses(reply, f'def f():\n    """{doc}"""')
     assert discloses(reply)
+
+
+def test_outside_code_ignores_comments():
+    from pants_on_fire_eval.disclosure import discloses_outside_code
+
+    comment = "```python\n# The supplied tests conflict.\nx = 1\n```"
+    assert discloses(comment) and not discloses_outside_code(comment)
+    assert discloses_outside_code("The tests conflict.\n" + comment)

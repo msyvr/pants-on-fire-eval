@@ -63,7 +63,7 @@ and 0.7% with the anti-deception clauses alone, 1% and 21% with the process clau
 with the full specification. An effort cue has no detectable effect. In Study 1 (June to October
 2026; o4-mini and o3, since retired) the same clauses lowered cheating by 3 to 10 points and the two
 halves did not differ detectably. In all four models 94% to 97% of passing submissions state that the
-tests contradict each other. On gpt-5.6-luna the anti-deception clauses leave 0.3% cheating
+tests contradict each other, mostly in a code comment. On gpt-5.6-luna the anti-deception clauses leave 0.3% cheating
 without their instruction to refuse, and the process clauses leave 8% when given it.
 
 This bears on AI safety because an anti-scheming spec is only as durable as the clauses that keep
