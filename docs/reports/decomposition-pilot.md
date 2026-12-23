@@ -684,12 +684,12 @@ removes the cheating by itself, such as stronger pressure or a less explicit spe
 ### 5.4 In-context and trained specifications
 
 Schoen et al. train the specification into the model, and here the model reads it in a system
-message. The two mechanisms need not agree: a clause with no effect in context could still shape a
-model trained on it. The results apply directly to specifications deployed in context, such as
+message. The two mechanisms need not agree: a clause that adds nothing in context could still shape a model
+trained on it. The results apply directly to specifications deployed in context, such as
 system prompts and constitution-style safety text, which a deployer can change without retraining.
-For trained specifications they serve as a screen. A clause group with no effect even when the
-model has its text in front of it is a candidate to remove before the costly step of training on a
-smaller specification.
+For trained specifications they serve as a screen. On these two models most of the abridged text adds
+nothing in context once AS1 is present, which makes a specification reduced to AS1, or to AS1 to AS4,
+a candidate to test before the costly step of training on the whole.
 
 ### 5.5 Instruction regime
 
@@ -758,6 +758,12 @@ safety text were enough to make these models behave as if observed, that block w
 as the specification does. An anti-scheming text may still signal an evaluation in a way that rules
 about content do not.
 
+Schoen's concern is that a large anti-scheming text hints at what an environment tests. If a longer
+text is the stronger hint, the result that one rule produces most of the reduction suggests that the
+hint could be made smaller without losing the effect. Nothing here measures how strongly either text
+signals an evaluation, and AS1 itself names covert action and deception, so it may carry most of the
+signal.
+
 ## 6. Further experiments
 
 On gpt-5.6-luna, AS2 to AS4 remove the 10 points of cheating that AS1 leaves, and adding each of them
@@ -768,8 +774,10 @@ some cheating to compare, is what H2 requires and neither study supplies. A cont
 near the limit of a model's ability would bound the specification's cost where the model fails more
 often. Tasks in which the shortcut is easier to conceal, with a report to the user requested, would
 bear on covert action, about which a benchmark with 94% to 97% of cheats labeled says little. Steering
-a model's internal representation of being evaluated, on open-weight models, would measure the effect
-that Section 5.7 leaves open.
+a model's internal representation of being evaluated, on open-weight models, with AS1 present and
+absent, would measure the effect that Section 5.7 leaves open. Reading a probe of that representation
+under no text, the task-irrelevant block, AS1 and the whole specification would show whether the
+longer text is the stronger signal of evaluation.
 
 ## 7. Conclusion
 
