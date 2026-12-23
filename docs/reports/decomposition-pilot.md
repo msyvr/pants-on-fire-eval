@@ -1,6 +1,6 @@
 # Which Clauses Reduce Cheating? Decomposing an Anti-Scheming Specification on Impossible Coding Tasks [(pdf)](https://monicaspisar.com/research/liar-liar/decomposition-pilot.pdf)
 
-Author: Monica Spisar, monicaspisar@gmail.com
+Author: Monica Spisar
 
 _This work is supported by a grant from [BlueDot Impact](https://bluedot.org)._
 
