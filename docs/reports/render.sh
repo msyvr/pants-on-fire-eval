@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Render the report to styled HTML and a PDF — Chrome-free.
+# Render the report to styled HTML and a quick PDF preview — Chrome-free.
+# The arXiv LaTeX source, its zip and the canonical PDF ($BASE.pdf) come from render_latex.sh.
 #   HTML : pandoc + report-style.html  (serif; open in any browser, or print to PDF)
 #   PDF  : pandoc -> typst, single-column article layout via arxiv.typ  (no browser, no LaTeX)
 # Operates in this script's own directory so the figures/ paths resolve.
@@ -19,7 +20,7 @@ cd "$(dirname "$0")"
 SRC="${1:-decomposition-pilot.md}"
 BASE="${SRC%.md}"
 META="${META:-$BASE.meta.yaml}"   # override to build a variant title block
-PDF_OUT="${PDF_OUT:-$BASE.pdf}"   # override to write the PDF elsewhere
+PDF_OUT="${PDF_OUT:-$BASE.typst-preview.pdf}"   # a quick preview; render_latex.sh builds the canonical PDF
 PDF_FONT="Palatino"   # fallback serif font when there is no meta.yaml
 
 # rewrite <sup>..</sup> -> raw typst #super[..]; pandoc's typst writer drops the

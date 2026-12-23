@@ -37,6 +37,7 @@ docs/reports/submit/
 
 # Report build artifacts — regenerate with docs/reports/render.sh
 docs/reports/*.typ
+docs/reports/*.typst-preview.pdf
 docs/reports/*.html
 !docs/reports/report-style.html
 # arxiv.typ is a source template (render.sh input), not a build artifact:

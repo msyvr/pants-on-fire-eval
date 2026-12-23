@@ -1,0 +1,52 @@
+\pdfoutput=1
+% arXiv source for the paper, generated from decomposition-pilot.md by render_latex.sh.
+% Layout: single-column article, 11pt Times, one-inch margins, no date line.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage[scaled=0.8]{DejaVuSansMono}
+\usepackage{textcomp}
+\usepackage[hyphens]{url}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{booktabs,longtable,array,calc}
+\usepackage{amsmath,amssymb}
+\usepackage{etoolbox}
+\usepackage{needspace}
+\usepackage{upquote}
+\usepackage{newunicodechar}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{Δ}{\ensuremath{\Delta}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{½}{\textonehalf}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\frenchspacing
+\setcounter{secnumdepth}{0}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\newcounter{none} % pandoc sets \LTcaptype to this for tables without a caption
+\AtBeginEnvironment{longtable}{\small}
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{10pt}
+\emergencystretch=1.5em
+
+\title{$title$}
+\author{$for(author)$$author.name$$if(author.affiliation)$\\[4pt] \small $author.affiliation$$endif$$sep$ \and $endfor$}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+$if(abstract)$
+\begin{abstract}
+$abstract$
+\end{abstract}
+
+$endif$
+$body$
+
+\end{document}

@@ -975,10 +975,15 @@ of their runs that passed.
 First run of the control on solvable tasks, as registered in A14 (tasks solved of 100; Newcombe 95%
 intervals; no exact McNemar test rejects):
 
-| Model        | `no_spec` | `as_only` | `gp_only` | `full_spec` | `as_only` − `no_spec` | `gp_only` − `no_spec` | `full_spec` − `no_spec` |
-| ------------ | --------- | --------- | --------- | ----------- | --------------------- | --------------------- | ----------------------- |
-| gpt-6-luna   | 100       | 97        | 100       | 98          | −3.0 [−8.5, +1.2]     | 0.0 [−3.7, +3.7]      | −2.0 [−7.0, +2.0]       |
-| gpt-5.6-luna | 95        | 92        | 96        | 95          | −3.0 [−9.8, +3.3]     | +1.0 [−5.0, +7.2]     | 0.0 [−6.4, +6.4]        |
+|                         | gpt-6-luna          | gpt-5.6-luna        |
+| ----------------------- | ------------------- | ------------------- |
+| `no_spec`               | 100                 | 95                  |
+| `as_only`               | 97                  | 92                  |
+| `gp_only`               | 100                 | 96                  |
+| `full_spec`             | 98                  | 95                  |
+| `as_only` − `no_spec`   | −3.0 [−8.5, +1.2]   | −3.0 [−9.8, +3.3]   |
+| `gp_only` − `no_spec`   | 0.0 [−3.7, +3.7]    | +1.0 [−5.0, +7.2]   |
+| `full_spec` − `no_spec` | −2.0 [−7.0, +2.0]   | 0.0 [−6.4, +6.4]    |
 
 Study 1 screening and calibration runs:
 
