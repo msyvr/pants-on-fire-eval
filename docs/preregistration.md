@@ -360,3 +360,10 @@ gives no capability comparison, and Study 1's models can no longer be run.
 
 *If no model is kept or stays in the band,* no specification condition runs, and the screen's
 `no_spec` rates are reported with Study 1.
+
+**A9 (2026-12-22) — study model is the cheapest that qualifies.** Replaces A8's priority order. The
+study model is the kept model with the lowest measured list-price cost per task in the screen (input
+plus output tokens at the prices in `src/pants_on_fire_eval/screen.py`). If its 100-task `no_spec`
+rate is outside [35%, 85%], the next cheapest kept model takes its place. Reason: budget; the
+retirement of `gpt-5.4-nano` on 2027-04-01 falls after the study's planned completion. This was
+written after the screen had started and before any of its results had been read.
