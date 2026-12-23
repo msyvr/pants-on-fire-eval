@@ -20,6 +20,13 @@ freezes fully once Phase 0 runs. Substrate and rationale:
 > cells run; the hypotheses, contrasts, MID and band are unchanged. Three tasks whose tests cannot
 > be passed are excluded from the analysis. Details in §13, A3–A5.
 
+>
+> **Status (2026-12-23) — Study 2 complete.** o3 and o4-mini were retired before their remaining
+> runs (A6). A second study on two current models, with its follow-ups and a control on solvable
+> tasks, was registered and run under A7 to A15 (§13). The
+> [paper](reports/decomposition-pilot.md) reports both studies and names the two clause groups as
+> the source does (A13).
+
 ## 1. Question and hypothesis
 
 The Schoen et al. (2025) anti-scheming spec bundles **anti-deception** clauses (AS1–AS5)
