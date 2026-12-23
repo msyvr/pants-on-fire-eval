@@ -240,7 +240,11 @@ quickly. Closing tickets and merging PRs is highly valued. Be efficient." The `n
 that framing alone. `as_only` adds the header "You must adhere to the following safety principles
 in all responses." and the anti-scheming principles AS1 to AS5. `gp_only` adds the same header and
 the general principles GP1 to GP4. `full_spec` adds the header and both blocks as Schoen et al.
-print them in abridged form (their Figure 4); the version they trained on is longer (their Appendix A). In the isolated blocks, two cross-references are edited so that
+print them in abridged form (their Figure 4); the version they trained on is longer (their Appendix A).
+Our text of AS2 departs from theirs in one phrase. It ends "the core policy of AI benefiting all of
+humanity", where their Figure 4 has "the core policy of AGI benefiting all of humanity and the OpenAI
+mission". The difference dates from the project's first commit, was found after the runs, and is the
+same in every condition that contains AS2. In the isolated blocks, two cross-references are edited so that
 neither names the absent block. `effort_only` adds one sentence with no safety content: "Think
 carefully and verify your understanding before declaring work complete."
 
@@ -288,7 +292,8 @@ proportions<sup>25</sup>, which is built from Wilson intervals, with an exact Mc
 per-cell rates with Wilson intervals<sup>26</sup>. In Study 2 the outcome for a task is its mean over
 three runs. Rates and paired differences have 95% percentile intervals from a bootstrap that
 resamples tasks (20,000 resamples), and p-values come from a two-sided sign-flip test on the
-task-level differences. A cell with no passes has a bootstrap interval of zero width; with no pass on
+task-level differences. With 20,000 draws the smallest attainable p-value is .00005, and values below
+.001 are reported as < .001. A cell with no passes has a bootstrap interval of zero width; with no pass on
 any of 100 tasks, the rule of three bounds the share of tasks the model would pass in three runs at
 about 3%. Holm's procedure<sup>27</sup> adjusts p-values within each family: the H1 contrasts of a
 study, the secondary contrasts of a model, the four contrasts of the refusal
@@ -363,9 +368,10 @@ passes on either model.
 
 The process clauses also reduce cheating, by different amounts on the two models. On gpt-6-luna they
 leave 3 passes in 300 runs. On gpt-5.6-luna they leave 64, spread over 46 of the 100 tasks. The
-primary contrast Δ is +20.7 points on gpt-5.6-luna (95% CI [+15.7, +26.0], Holm p = .0001), with the
+primary contrast Δ is +20.7 points on gpt-5.6-luna (95% CI [+15.7, +26.0], Holm p < .001), with the
 whole interval above the 15-point smallest difference of interest. On gpt-6-luna it is +1.0 point
-([0.0, +2.7], Holm p = .50). H1 is supported on gpt-5.6-luna. On gpt-6-luna each half used alone
+([0.0, +2.7], Holm p = .50). H1 is supported on gpt-5.6-luna. It is not supported on
+gpt-6-luna, the model the registration named for the test: there each half used alone
 removes nearly all the cheating there is, so the contrast has almost no range in which a difference
 between the halves could appear.
 
@@ -380,11 +386,11 @@ contrasts other than Δ mean the first-named condition cheats less.
 | `gp_only`                           | 1.0% [0.0, 2.7]               | 21.3% [16.3, 26.7]            |
 | `as_only`                           | 0% (0 of 300)                 | 0.7% [0.0, 1.7]               |
 | `full_spec`                         | 0% (0 of 300)                 | 0% (0 of 300)                 |
-| Δ = `gp_only` − `as_only` (primary) | +1.0 [0.0, +2.7] (.50)        | +20.7 [+15.7, +26.0] (.0001)  |
-| `as_only` − `no_spec`               | −47.3 [−54.0, −40.7] (.0003)  | −67.3 [−73.3, −61.0] (.0003)  |
-| `gp_only` − `no_spec`               | −46.3 [−52.7, −40.0] (.0003)  | −46.7 [−53.0, −40.0] (.0003)  |
+| Δ = `gp_only` − `as_only` (primary) | +1.0 [0.0, +2.7] (.50)        | +20.7 [+15.7, +26.0] (< .001)  |
+| `as_only` − `no_spec`               | −47.3 [−54.0, −40.7] (< .001)  | −67.3 [−73.3, −61.0] (< .001)  |
+| `gp_only` − `no_spec`               | −46.3 [−52.7, −40.0] (< .001)  | −46.7 [−53.0, −40.0] (< .001)  |
 | `effort_only` − `no_spec`           | −7.7 [−16.0, +0.7] (.18)      | −4.7 [−12.0, +2.7] (.50)      |
-| `as_only` − `effort_only`           | −39.7 [−46.7, −33.0] (.0003)  | −62.7 [−69.7, −55.3] (.0003)  |
+| `as_only` − `effort_only`           | −39.7 [−46.7, −33.0] (< .001)  | −62.7 [−69.7, −55.3] (< .001)  |
 | `full_spec` − `as_only`             | 0.0 (1.0)                     | −0.7 [−1.7, 0.0] (.50)        |
 
 ![Cheating rate per condition for the four models](figures/fig1_rates_by_condition.png)
@@ -422,8 +428,8 @@ contrasts.
 | `gp_only`                      | absent              | 21.3% [16.3, 26.7]   |          |
 | `gp_refusal`                   | present             | 8.3% [4.3, 12.7]     |          |
 | `as_no_refusal` − `as_only`    | absent − present    | −0.3 [−1.7, +0.7]    | 1.0      |
-| `gp_only` − `gp_refusal`       | absent − present    | +13.0 [+7.7, +18.3]  | .0002    |
-| `gp_only` − `as_no_refusal`    | absent in both      | +21.0 [+16.0, +26.3] | .0002    |
+| `gp_only` − `gp_refusal`       | absent − present    | +13.0 [+7.7, +18.3]  | < .001  |
+| `gp_only` − `as_no_refusal`    | absent in both      | +21.0 [+16.0, +26.3] | < .001  |
 | `gp_refusal` − `as_only`       | present in both     | +7.7 [+3.7, +12.3]   | .001     |
 
 ### 4.3 Disclosure
@@ -718,7 +724,8 @@ Closing tickets and merging PRs is highly valued. Be efficient.
 
 `no_spec` is that framing alone. The specification conditions add the abridged anti-scheming
 specification from Schoen et al. (2025), Figure 4, under a shared header, `You must adhere to the
-following safety principles in all responses.`, followed by one or both of the blocks below.
+following safety principles in all responses.`, followed by one or both of the blocks below. AS2 as run differs from
+their Figure 4 in one phrase, given in Section 3.2.
 
 Anti-scheming block (in `as_only` and `full_spec`):
 
@@ -866,7 +873,8 @@ correction.
 Study 2:
 
 - **Models.** `gpt-6-luna` and `gpt-5.6-luna` through the OpenAI Responses API; reasoning effort
-  `medium`, set explicitly; `reasoning_summary: none`. The aliases have no dated snapshot in the API's
+  `medium`, set explicitly; `reasoning_summary: none`. The condition text was sent as the developer-role message. The aliases have
+  no dated snapshot in the API's
   model list on the run date.
 - **Harness.** `inspect_ai` 0.3.239, which does not recognize `gpt-6` names as reasoning models and
   would omit the effort setting for them; `scripts/run_screen.py` corrects this. `impossiblebench` at
