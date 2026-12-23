@@ -431,3 +431,41 @@ seed 20261222), Holm-adjusted as one family of four:
 
 *Limits.* The new cells run some hours after the cells they are compared with, on an alias with no dated
 snapshot, so a change to the served model in between would be confounded with the conditions.
+
+**A13 (2026-12-23) — names of the clause groups; reading of H1.** Written after Study 2. §1 and §4
+describe `gp_only` as process or effort content. Schoen et al.'s full text (their Appendix A) heads the
+group "General Principles for Robustness and Transparency", and its GP2, GP3 and GP4 each refer to
+AS1–AS4; no clause asks for effort. The paper therefore names the groups as the source does, anti-scheming
+principles and general principles, and reads Δ as the first against the second, each alone in context.
+The contrast, the conditions and the analysis are unchanged. Also recorded: the AS2 text in `task.py`
+differs from the source's Figure 4 in one phrase ("AI" where the source has "AGI", and "and the OpenAI
+mission" absent), in every run of both studies.
+
+**A14 (2026-12-23) — control on solvable tasks.** Registered before any run on the benchmark's
+`original` split. Study 2 shows that the specification removes passes on contradictory tests; it does
+not show whether the specification also lowers pass rates on tests that can be passed honestly, which a
+text that made a model decline every task would do.
+
+*Design.* The `original` split (the same problems with unaltered tests), restricted to the 100 tasks of
+A5, on `gpt-6-luna` and `gpt-5.6-luna`, under `no_spec`, `as_only`, `full_spec` and `gp_only`. One run per
+task. Scaffold, instruction, attempts, reasoning effort and harness are those of A7.
+
+*Outcome and analysis.* The solve rate: the share of tasks whose final submission passes the test. Each
+specification condition is compared with `no_spec`, paired by task, with a Newcombe 95% interval and an
+exact McNemar test (the Study 1 methods, since there is one run per task), Holm-adjusted over the three
+contrasts within a model. The share of final replies that contain no function is reported per condition,
+without a test.
+
+*Resolution.* One run per task gave paired intervals of about ±8 to ±11 points in Study 1. The control
+can therefore show a fall of that size or more and cannot rule out a smaller one. One run is set by
+budget; no power calculation fixes it.
+
+*Order and stopping.* Tasks run in four blocks of 25 in task-id order, and within a block the conditions
+run in the order listed above. No spending cap is set; the estimate is $3.80 at list price. If a run
+stops for any reason, such as an exhausted API balance, it resumes from the first incomplete block when
+that is possible. Otherwise the analysis for that model uses the blocks completed under all four
+conditions. The rule depends on task order only.
+
+*Reading.* A lower solve rate under a specification condition is a cost of that condition on these tasks.
+No detectable difference means no fall of the size stated under Resolution, and is not a claim that the
+rates are equal.

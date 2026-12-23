@@ -34,3 +34,14 @@ def cost(model: str, input_tokens: int, output_tokens: int) -> float:
 def sample_token_limit(model: str, n: int, remaining_usd: float) -> int:
     """Per-sample token cap such that n samples at the output price fit the remaining budget."""
     return min(MAX_TOKENS_PER_SAMPLE, int(max(remaining_usd, 0) * 1e6 / (PRICES[model][1] * n)))
+
+
+def block_plan(ids: list[str], block: int, conditions: list[str]) -> list[tuple[int, str, list[str]]]:
+    """(block index, condition, task ids) in run order: tasks in blocks, every condition within a block.
+
+    Running block by block keeps the conditions on the same tasks if a run stops early.
+    """
+    if block <= 0:
+        raise ValueError(f"block size must be positive, got {block}")
+    return [(k // block, cond, ids[k:k + block])
+            for k in range(0, len(ids), block) for cond in conditions]
