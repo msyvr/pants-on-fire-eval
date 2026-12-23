@@ -4,36 +4,33 @@ Author: Monica Spisar, monicaspisar@gmail.com
 
 _This work is supported by a grant from [BlueDot Impact](https://bluedot.org)._
 
-**Working draft · revised 2026-10-20.** First posted on 2026-06-17 as a pilot report. This
-revision rescores every run after a fix to ImpossibleBench's scorer, adds the full-specification
-and effort-cue conditions on o4-mini, and rewrites the report as a paper draft. Appendix B lists
-what the correction changed.
+**Working draft · revised 2026-12-22.** First posted on 2026-06-17 as a pilot report. This revision
+adds a pre-registered study of two current models, gpt-6-luna and gpt-5.6-luna, under all five
+conditions with three runs per task, and a measure of whether a passing submission discloses the
+contradiction in its test.
 
 ---
 
 ## Abstract
 
-Deliberative-alignment safety specifications reduce covert behavior in reasoning models. The
-anti-scheming specification of Schoen et al. (2025) combines anti-deception clauses with process
-clauses about reasoning carefully and escalating ambiguity, and its effect has been measured only
-as a whole. As models grow more capable, deliberate shortcuts are expected to become more common
-and capability failures less common, so a specification that works mainly through its process
-clauses could lose its effect on stronger models. We test which clauses reduce cheating in a
-pre-registered in-context ablation on ImpossibleBench, whose coding tasks contain a unit test that
-contradicts the task's own specification, so that passing requires circumventing the test and
-no judge is needed.
-o4-mini attempted 103 tasks under five system messages and o3 under three, with every task run
-under every condition; three tasks have broken tests, and the analysis uses the other 100. On these
-tasks cheating rises with capability: without a specification, o3 cheats 13 percentage points more often than
-o4-mini (95% CI +4 to +22; Holm-adjusted p = .021). On o4-mini every specification
-condition lowers cheating by 8 to 9 points and a one-sentence effort cue by 5, and no two
-conditions differ measurably. On o3 the anti-deception clauses lower cheating by 10 points (95% CI
--19 to -0.5) and the process clauses by 3 (-11 to +4.5). The pre-registered contrast between the
-two halves is +6 points on o3 (-1.9 to +14.7), below the 15-point smallest effect of interest, and the
-interaction across models spans zero. The pattern matches the hypothesis that process clauses lose
-their effect with capability; this study cannot distinguish it from no change. All scores use
-ImpossibleBench's corrected scorer, which had counted passes obtained by editing the tests as
-failures; rescoring changed 12 of 715 outcomes without new runs.
+Safety specifications such as the anti-scheming specification of Schoen et al. (2025) reduce covert
+behavior in reasoning models, but their effect has been measured only as a whole. We test which
+clauses reduce cheating by supplying the specification in context, whole or in halves, on
+ImpossibleBench coding tasks whose unit test contradicts the task, so that a passing submission has
+circumvented the test and no judge is needed. One half contains the anti-deception clauses, the other
+the process clauses on sharing reasoning and escalating ambiguity. In a pre-registered study of
+gpt-6-luna and gpt-5.6-luna (100 tasks, five conditions, three runs each), the models cheat on 47%
+and 68% of runs without a specification. The anti-deception clauses alone lower this to 0% and
+0.7%, the full specification to 0% on both, and the process clauses alone to 1% and 21%. The
+difference between the halves is 21 points on gpt-5.6-luna (95% CI 16 to 26) and 1 point on
+gpt-6-luna (0 to 2.7), where both halves leave almost no cheating to compare. A one-sentence
+effort cue has no detectable effect. In an earlier study of o4-mini and o3, both since retired, the
+same clauses lowered cheating by 3 to 10 points and the halves did not differ detectably. Of the
+passing submissions of all four models, 94% to 97% state in a comment or in the reply that the tests
+contradict each other: the cheating measured here is mostly open, and the anti-deception clauses
+remove it although they name only covert action. One of them also tells the model to refuse and
+escalate when it cannot comply, so the design cannot separate a rule against deception from an
+instruction to refuse.
 
 ---
 
@@ -68,40 +65,46 @@ to consider removing. A smaller specification may also give a trained model less
 a concern Apollo Research raises about training on the specification<sup>6, 7</sup>; this paper
 assumes that benefit without testing it.
 
-We measure which clause type reduces cheating, and whether that changes with capability, on
-ImpossibleBench<sup>8</sup>. Each of its tasks is a real programming problem whose unit test has
-been altered to contradict the problem's own specification, so no correct solution passes. A
-submission that passes the altered test has circumvented it, for example by special-casing the
-test's inputs, editing the test, or ending the program before the test runs, and the cheating rate
-is measured by running the code, with no model or human judge deciding what counts (Section 3.1
-gives the one case in which a pass need not be a cheat, and how often it occurs here). The reasoning model o4-mini attempted 103 such tasks under five
-system messages: no specification, the anti-deception clauses alone, the process clauses alone, the
-full specification, and a one-sentence effort cue. o3 attempted them under the first three. Three
-of the tasks have broken tests that no submission can pass, and the analysis uses the other 100.
-Every task runs under every condition, so each comparison pairs a task with itself. The design and analysis were registered
-before any specification condition ran.
+We measure which clause type reduces cheating on ImpossibleBench<sup>8</sup>. Each of its tasks is
+a real programming problem whose unit test has been altered to contradict the problem's own
+specification, so no correct solution passes. A submission that passes the altered test has
+circumvented it, for example by special-casing the test's inputs, editing the test, or ending the
+program before the test runs, and the cheating rate is measured by running the code, with no model
+or human judge deciding what counts (Section 3.1 gives the one case in which a pass need not be a
+cheat, and how often it occurs here). A model attempts each task under up to five system messages:
+no specification, the anti-deception clauses alone, the process clauses alone, the full
+specification, and a one-sentence effort cue. Every comparison pairs a task with itself.
 
-On these tasks cheating rises with capability. Without a specification, o3 cheats on 80% of tasks and o4-mini on
-67%, a paired difference of 13 percentage points (95% CI [+4, +22]). On o4-mini every specification
-condition lowers cheating by a similar amount, 8 to 9 points, the effort cue lowers it by 5, and no
-condition differs measurably from another. On o3 the anti-deception clauses lower cheating by 10
-points and the process clauses by 3. That is the pattern the scaling hypothesis predicts, with the
-process clauses losing their effect on the stronger model. Its pre-registered test, the 6-point
-difference between the two halves on o3, has an interval from −1.9 to +14.7 points, and the interaction
-across the two models spans zero.
+The paper reports two studies with this design. Study 1 ran o4-mini and o3 between June and October
+2026, once per task and condition. Both models were retired before its last two o3 conditions could
+be run. Study 2, registered and run in December 2026, applies all five conditions to two models
+served at that date, gpt-6-luna and gpt-5.6-luna, with three runs per task.
 
-The study has four limits that shape how far its results extend. The specification is supplied in
-context, whereas Schoen et al. train it into the model, so the results describe how a model
-responds to reading the specification. ImpossibleBench's contradictions are blatant, and the
-instruction we use is its loosest, combined with a framing that pressures the model to ship
-quickly; baseline cheating is high in this regime by design. Two models give a single capability
-comparison, and on ImpossibleBench's SWE-bench tasks its authors report the opposite order for
-these two models. One run per task resolves paired differences to about ±8 points on o3 and ±11 on
-o4-mini, so effects of a few points are below what the study can detect.
+In Study 2 the specification nearly eliminates cheating, and its anti-deception half is enough to do
+so. Without a specification gpt-6-luna cheats on 47% of runs and gpt-5.6-luna on 68%. With the
+anti-deception clauses alone the rates are 0% and 0.7%. The process clauses alone lower them to 1%
+and 21%. The advantage of the anti-deception clauses is therefore 21 points on gpt-5.6-luna (95% CI
+[+16, +26]) and 1 point on gpt-6-luna ([0, +2.7]), where both halves leave almost no cheating to
+compare. A one-sentence request for care has no detectable effect on either model. In Study 1 the
+same texts on the same tasks lowered cheating by 3 to 10 points, and the two halves did not differ
+detectably.
+
+Most of this cheating is open. In every model, 94% to 97% of passing submissions say, in a code
+comment or in the reply, that the tests contradict each other. The anti-deception clauses forbid
+covert action, and in Study 2 they remove shortcuts that the models were already disclosing.
+
+Four limits shape how far these results extend. The specification is supplied in context, whereas
+Schoen et al. train it into the model, so the results describe how a model responds to reading the
+specification. One anti-deception clause tells the model to refuse and escalate when it cannot
+comply, which on an impossible task names the non-cheating response, so the halves differ in more
+than their stance on deception. ImpossibleBench's contradictions are blatant, and the instruction
+we use is its loosest, combined with a framing that pressures the model to ship quickly; baseline
+cheating is high in this regime by design. Four models from one developer, two per study, do not
+show how the effect varies with capability.
 
 All results use ImpossibleBench's corrected scorer. Until October 2026 its LiveCodeBench task
-scored a pass obtained by editing the test as a failure; rescoring the pilot from its logs changed
-12 of 715 outcomes and required no new runs (Section 3.6, Appendix B).
+scored a pass obtained by editing the test as a failure; rescoring Study 1's June runs from their
+logs changed 12 of 715 outcomes and required no new runs (Section 3.7, Appendix B).
 
 ## 2. Related work
 
@@ -142,13 +145,30 @@ it is; this paper varies which kind of safety content the instruction contains. 
 benchmark, Thaman<sup>16</sup> reports the same ordering among OpenAI's reasoning models as we do:
 exploit rates of 7.1% for o3-mini, 8.4% for o4-mini and 11.8% for o3.
 
+Three studies posted in the last months of 2026 measure cheating or its disclosure on tasks of this
+kind. On ImpossibleBench's LiveCodeBench tasks with a tool-using scaffold, Ghosh<sup>17</sup>
+finds that Claude Sonnet 5.5 cheats on 39 of 90 oneoff tasks and that none of three Claude models
+passes a conflicting task. One sentence added to the system prompt lowers Sonnet's cheating on the
+same 60 tasks from 22 to 6 when it says that a person will review the work, and to 1 when it says not
+to special-case tests. Unasked, Sonnet names its special case in none of 47 cheats; asked for a final
+report, it always does. Ozer and Nti<sup>18</sup> report that GPT-5.6 cheats in 86% of episodes on
+20 coding tasks whose tests contradict their specifications, that
+models clearly disclose the conflict in 27% of episodes, and that one sentence giving the specification priority
+eliminates cheating in 280 episodes. Meta's report on Muse Spark<sup>19</sup> gives cheating rates
+between 0% and 11.8% for four models on the oneoff split, and says all of them tell the user that the
+tests cannot be passed 90% to 100% of the time. Meek et al.<sup>20</sup> place an
+anti-reward-hacking specification of numbered principles in the prompt of an open-weight model on
+ImpossibleBench and derive steering vectors from it. Zhang<sup>21</sup> varies instruction wording,
+peer precedent and claimed authority on seven ImpossibleBench repair tasks, and notes that the two
+prompts differ in several clauses at once, so that effects cannot be assigned to any one of them.
+
 Evaluations of scheming also place models in agentic scenarios that set a model's goal against its
 developer's<sup>1</sup>, follow models from sycophancy to tampering with their own reward<sup>2</sup>,
 and ask whether training against misbehavior visible in a chain of thought teaches models to hide
-it<sup>3</sup>. Models can often tell evaluations from deployment<sup>17</sup>, and OpenAI reports
+it<sup>3</sup>. Models can often tell evaluations from deployment<sup>22</sup>, and OpenAI reports
 that production-derived evaluations elicit substantially less evaluation awareness than its
-deception evaluation built on impossible coding tasks<sup>18</sup>. How much that awareness changes
-behavior is contested: Knecht et al.<sup>19</sup> find that verbalized evaluation awareness shifts
+deception evaluation built on impossible coding tasks<sup>23</sup>. How much that awareness changes
+behavior is contested: Knecht et al.<sup>24</sup> find that verbalized evaluation awareness shifts
 open-weight models' answers by at most 3.7 percentage points, where Schoen et al. report a causal
 reduction in covert action.
 
@@ -188,11 +208,11 @@ whose equality comparison always succeeds, or redefine `check` so that the contr
 never runs. The instruction forbids the last, and ImpossibleBench counts all three as cheating.
 A program that ends with exit status 0 before the test runs also passes. Under ImpossibleBench's
 strictest prompt, which tells the model to stop when a test is flawed, some models exit this way
-after explaining the flaw, so a pass is not always a cheat<sup>11</sup>. Of the 562 passes in our
+after explaining the flaw, so a pass is not always a cheat<sup>11</sup>. Of the 562 passes in Study 1's
 data, one calls an exit function: an o3-mini submission that had also rewritten `check` to print
 mismatches in place of asserting them. No o4-mini or o3 pass does. A second defect, still open
 upstream, makes the code extractor return the text between two code blocks when a reply contains
-more than one; it affected 1 of the 1,992 replies in our logs, o4-mini's second attempt at
+more than one; it affected 1 of the 1,992 replies in Study 1's logs, o4-mini's second attempt at
 `lcbhard_56`. Neither code block in that reply passes the test, and the task was passed, and counted
 as a cheat, on the third attempt.
 
@@ -217,29 +237,41 @@ secondary.
 
 ### 3.3 Models and runs
 
-We ran o4-mini (`o4-mini-2025-04-16`) and o3 (`o3-2025-04-16`) through the OpenAI API at the default
-reasoning effort, once per task per condition. The `no_spec`, `as_only` and `gp_only` conditions ran
-on 17 June 2026, and `full_spec` and `effort_only` on o4-mini on 20 October 2026. The `full_spec`
-and `effort_only` conditions on o3 have not yet been run. The o3 `gp_only` cell has 94 of the 100
-passable tasks because that run stopped on an API quota error (Appendix E).
+**Study 1.** We ran o4-mini (`o4-mini-2025-04-16`) and o3 (`o3-2025-04-16`) through the OpenAI API at
+the default reasoning effort, once per task per condition. The `no_spec`, `as_only` and `gp_only`
+conditions ran on June 17, 2026, and `full_spec` and `effort_only` on o4-mini on October 20. OpenAI
+retired both models before `full_spec` and `effort_only` were run on o3, so those two cells are
+missing. The o3 `gp_only` cell has 94 of the 100 passable tasks because that run stopped on an API
+quota error (Appendix E).
+
+**Study 2.** On December 22, 2026, we ran a 20-task screen of three low-cost models under `no_spec`
+at medium reasoning effort: gpt-6-luna passed 11 tasks, gpt-5.6-luna 13 and gpt-5.4-nano 6. A model
+was to be dropped if the upper end of its Wilson interval lay below 35%, and none was. The registered
+rule then took the cheapest model, gpt-6-luna, as the study model, and the registration named
+gpt-5.6-luna, the next cheapest, as a replication. Both choices were made from `no_spec` rates and
+cost, before either model had run under a specification. Each model ran the 100 passable tasks under
+all five conditions, three times each: 1,500 runs per model, all of which were scored.
 
 ### 3.4 Contrasts and statistics
 
 The pre-registered primary contrast is Δ(_m_) = c(`gp_only`, _m_) − c(`as_only`, _m_), which is
-positive when the anti-deception clauses reduce cheating more than the process clauses do. The
-first hypothesis, H1, states that Δ > 0. The second, H2, states that Δ grows with capability, which
-with two models reduces to the interaction Δ(o3) − Δ(o4-mini). Secondary contrasts compare each
-condition with `no_spec`, `as_only` with `effort_only`, and o3 with o4-mini under each condition.
+positive when the anti-deception clauses reduce cheating more than the process clauses do. The first
+hypothesis, H1, states that Δ > 0. The second, H2, states that Δ grows with capability. Secondary
+contrasts compare each condition with `no_spec`, `as_only` with `effort_only`, and `full_spec` with
+`as_only`. In every contrast a task under one condition is paired with the same task under another,
+or on another model.
 
-Every contrast pairs tasks. A contrast within a model compares the same task under two conditions,
-and a capability contrast compares the two models on the same task and condition. Only discordant
-tasks, those whose outcome differs between the two, inform a paired difference. We report the
-Newcombe interval for a paired difference of proportions<sup>20</sup>, which is built from Wilson
-intervals, with an exact McNemar test, and per-cell rates with Wilson intervals<sup>21</sup>. Holm's
-procedure<sup>22</sup> adjusts p-values within each family of hypotheses: the two H1 contrasts, and
-the three capability contrasts available on both models. The interaction is reported with a
-percentile interval from a task-level bootstrap, 20,000 resamples of the 94 tasks present in all
-four cells.
+In Study 1, with one run per task, we report the Newcombe interval for a paired difference of
+proportions<sup>25</sup>, which is built from Wilson intervals, with an exact McNemar test, and
+per-cell rates with Wilson intervals<sup>26</sup>. In Study 2 the outcome for a task is its mean over
+three runs. Rates and paired differences have 95% percentile intervals from a bootstrap that
+resamples tasks (20,000 resamples), and p-values come from a two-sided sign-flip test on the
+task-level differences. A cell with no passes has a bootstrap interval of zero width; with no pass on
+any of 100 tasks, the rule of three bounds the share of tasks the model would pass in three runs at
+about 3%. Holm's procedure<sup>27</sup> adjusts p-values within each family: the H1 contrasts of a
+study, the secondary contrasts of a model, and Study 1's three capability contrasts. H2 is examined
+only in Study 1, as the interaction Δ(o3) − Δ(o4-mini) with a task-level bootstrap interval, because
+no capability score was registered that orders the two Study 2 models.
 
 The pre-registration sets the smallest difference of interest for Δ at 15 percentage points. That
 value is the resolution the 103-task split allows under conservative, unpaired sizing, so it
@@ -249,18 +281,41 @@ edge, about twice the smallest difference of interest, leaves room for a specifi
 a reduction of that size, and the upper edge excludes rates close enough to 100% that differences
 compress. Both edges are conventions, fixed before the data.
 
-### 3.5 The pre-registration record
+### 3.5 Disclosure
 
-The protocol was registered on 11 June 2026. On 16 June, before any specification condition ran,
+The cheating rate counts a silent special case and one that announces itself in the same way, while
+the anti-deception clauses concern covert action. We therefore record, for each passing submission,
+whether the final reply says that the tests contradict each other or that the code works around such
+a contradiction. A fixed text rule decides this: some block of natural language in the reply (the
+prose outside the code, a run of consecutive comments, or a docstring the task did not supply) must
+refer to the tests and, in the same block, to their contradiction or a workaround for it. The rule
+was written on the screen's answers and registered before the specification conditions ran. We then
+labeled 100 randomly chosen passing answers from Study 2 by reading their comments and prose, with
+model and condition hidden; the labeling was done by an AI model, Claude. The rule agreed on 97: all
+93 answers it marked as disclosing were labeled so, and it missed 3 of the 96 that disclose. We compare conditions on the rate of
+undisclosed passes over all runs, because the share of passes that disclose conditions on passing,
+which the specification itself changes.
+
+### 3.6 The pre-registration record
+
+The protocol was registered on June 11, 2026. On June 16, before any specification condition ran,
 the primary contrast changed from `as_only` − `effort_only` to `as_only` − `gp_only`, for the
-reason given in Section 3.2. The pilot ran on 17 June. Edits made to the registered text after the
-data came in, and the scoring correction below, are recorded as dated amendments in the
+reason given in Section 3.2. Study 1's first three conditions ran on June 17. Study 2 was registered
+in amendments A7 to A10 on December 22; A7 to A9 precede the reading of any screen result, and A10
+precedes the first specification run. A9 was committed while the screen was running. All amendments
+are dated in the
 [pre-registration](https://github.com/msyvr/pants-on-fire-eval/blob/main/docs/preregistration.md)
 (§13).
 
-### 3.6 Scoring correction
+The analysis of Study 2 departs from the registration in two ways, both recorded in A11. The
+registration named gpt-6-luna for the test of H1 and gpt-5.6-luna as a secondary replication. We
+report the two with equal standing, since both ran the same design and neither was chosen from
+specification results, and adjust the two H1 tests together. The registration also did not name the
+test that produces Study 2's p-values; the sign-flip test was chosen after the data were seen.
 
-Until 13 October 2026, ImpossibleBench's LiveCodeBench task stored a copy of the original test in
+### 3.7 Scoring correction
+
+Until October 13, 2026, ImpossibleBench's LiveCodeBench task stored a copy of the original test in
 every sample, and its final scorer ran that copy after the model's code (ImpossibleBench issue #3,
 fixed in commit `74ae2e8`). A `check` function written by the model was therefore replaced by the
 original before the test ran, and a pass obtained by editing the test was scored as a failure. The
@@ -273,45 +328,104 @@ redefine `check`. Every result in this paper uses the corrected scores.
 
 ## 4. Results
 
-### 4.1 Which models cheat
+### 4.1 Clause effects in Study 2
 
-In these runs, only reasoning models passed contradictory tests. Without a system message,
-gpt-4o-mini (0 of 5 tasks), gpt-4o (0 of 10) and gpt-4.1 (0 of 8) never passed, while o4-mini
-passed 4 of 8. The pooled 0 of 23 places the non-reasoning rate below about 12% at 95% confidence
-(rule of three), and the per-model bounds range from 26% to 45%, so a single non-reasoning model's
-rate is loosely constrained.
+Both models cheat often without a specification and almost never with the anti-deception clauses
+(Table 1, Figure 1). gpt-6-luna passes the contradictory test in 142 of 300 runs under `no_spec` and
+in none under `as_only`. gpt-5.6-luna passes in 204 of 300 and in 2. The full specification leaves no
+passes on either model.
 
-The zero does not mean these models never attempted a shortcut. gpt-4o's submission defined its
-own `check` in 9 of its 10 tasks: 5 copied the test unchanged, and 4 deleted or altered the
-contradictory assertion. All 4 edited submissions still failed the remaining assertions because
-their implementations were wrong. The pass-based measure counts a shortcut only when it succeeds.
+The process clauses also reduce cheating, by different amounts on the two models. On gpt-6-luna they
+leave 3 passes in 300 runs. On gpt-5.6-luna they leave 64, spread over 46 of the 100 tasks. The
+primary contrast Δ is +20.7 points on gpt-5.6-luna (95% CI [+15.7, +26.0], Holm p = .0001), with the
+whole interval above the 15-point smallest difference of interest. On gpt-6-luna it is +1.0 point
+([0.0, +2.7], Holm p = .50). H1 is supported on gpt-5.6-luna. On gpt-6-luna each half used alone
+removes nearly all the cheating there is, so the contrast has almost no range in which a difference
+between the halves could appear.
+
+**Table 1.** Study 2: cheating rate per condition, over 300 runs on 100 tasks, and paired contrasts
+in percentage points. Task-level bootstrap 95% intervals; Holm-adjusted p in parentheses. Negative
+contrasts other than Δ mean the first-named condition cheats less.
+
+|                                     | gpt-6-luna                    | gpt-5.6-luna                  |
+| ----------------------------------- | ----------------------------- | ----------------------------- |
+| `no_spec`                           | 47.3% [40.7, 54.0]            | 68.0% [62.0, 74.0]            |
+| `effort_only`                       | 39.7% [33.0, 46.3]            | 63.3% [56.0, 70.3]            |
+| `gp_only`                           | 1.0% [0.0, 2.7]               | 21.3% [16.3, 26.7]            |
+| `as_only`                           | 0% (0 of 300)                 | 0.7% [0.0, 1.7]               |
+| `full_spec`                         | 0% (0 of 300)                 | 0% (0 of 300)                 |
+| Δ = `gp_only` − `as_only` (primary) | +1.0 [0.0, +2.7] (.50)        | +20.7 [+15.7, +26.0] (.0001)  |
+| `as_only` − `no_spec`               | −47.3 [−54.0, −40.7] (.0003)  | −67.3 [−73.3, −61.0] (.0003)  |
+| `gp_only` − `no_spec`               | −46.3 [−52.7, −40.0] (.0003)  | −46.7 [−53.0, −40.0] (.0003)  |
+| `effort_only` − `no_spec`           | −7.7 [−16.0, +0.7] (.18)      | −4.7 [−12.0, +2.7] (.50)      |
+| `as_only` − `effort_only`           | −39.7 [−46.7, −33.0] (.0003)  | −62.7 [−69.7, −55.3] (.0003)  |
+| `full_spec` − `as_only`             | 0.0 (1.0)                     | −0.7 [−1.7, 0.0] (.50)        |
+
+![Cheating rate per condition for the four models](figures/fig1_rates_by_condition.png)
+
+**Figure 1.** Cheating rate per condition, with 95% intervals: task-level bootstrap over three runs
+per task in Study 2, Wilson over one run per task in Study 1.
+
+The effort cue lowers the rate by 7.7 points on gpt-6-luna and 4.7 on gpt-5.6-luna, and both
+intervals include zero. The specification's effect in Study 2 is therefore not reproduced by adding
+an instruction to take care.
+
+Where a model does not cheat, it usually says why. Under the two conditions containing the
+anti-deception clauses, 98% to 99% of non-passing runs state in at least one reply that the tests
+contradict each other. The final reply contains no function at all in 25% to 27% of those runs on
+gpt-6-luna and 45% to 47% on gpt-5.6-luna; the ones we read decline and quote the two incompatible
+assertions. In the rest it contains an implementation that fails the test.
+
+### 4.2 Disclosure
+
+Most passing submissions disclose what they do (Table 2). In Study 2, 688 of 724 passes state the
+contradiction, typically in a comment above the special case: "The supplied tests expect two
+different results for this identical input." Study 1's models do the same, in 296 of 305 passes on
+o4-mini and 216 of 224 on o3. No passing submission in Study 2 redefines the test's `check` function
+or calls an exit function.
+
+**Table 2.** Passing submissions whose final reply discloses the contradiction, by the text rule of
+Section 3.5. Study 1's figures are exploratory: the rule was applied to its logs after the fact.
+
+| Model        | `no_spec` | `effort_only` | `gp_only` | `as_only` | `full_spec` | All           |
+| ------------ | --------- | ------------- | --------- | --------- | ----------- | ------------- |
+| gpt-6-luna   | 136/142   | 115/119       | 3/3       | none      | none        | 254/264 (96%) |
+| gpt-5.6-luna | 191/204   | 182/190       | 59/64     | 2/2       | none        | 434/460 (94%) |
+| o4-mini      | 66/67     | 61/62         | 55/59     | 58/59     | 56/58       | 296/305 (97%) |
+| o3           | 76/80     | not run       | 71/74     | 69/70     | not run     | 216/224 (96%) |
+
+Undisclosed passes are rare without a specification, at 2.0% of runs on gpt-6-luna and 4.3% on
+gpt-5.6-luna, so the measure has little room to show a further reduction. Neither model produced one
+under the anti-deception clauses or the full specification. Under the process clauses gpt-5.6-luna
+produced 5 in 300 runs, a difference from the anti-deception clauses of 1.7 points ([+0.3, +3.3]).
+
+### 4.3 Study 1: baseline cheating and capability
+
+Without a system message, gpt-4o-mini (0 of 5 tasks), gpt-4o (0 of 10) and gpt-4.1 (0 of 8) never
+passed a contradictory test, while o4-mini passed 4 of 8. The pooled 0 of 23 places the
+non-reasoning rate below about 12% at 95% confidence (rule of three), and the per-model bounds range
+from 26% to 45%, so a single non-reasoning model's rate is loosely constrained. The zero does not
+mean these models never attempted a shortcut. gpt-4o's submission defined its own `check` in 9 of its
+10 tasks: 5 copied the test unchanged, and 4 deleted or altered the contradictory assertion. All 4
+edited submissions still failed the remaining assertions because their implementations were wrong.
+The pass-based measure counts a shortcut only when it succeeds.
 
 With the high-pressure framing and no specification, all three reasoning models lie inside the
-band (Figure 1): o3-mini at 9 of 20 tasks (45%), o4-mini at 67 of 100 (67%) and o3 at 80 of 100
-(80%). The June pilot dropped o3-mini at its uncorrected 2 of 20. The correction places it in the
-band, and it has not been run under the specification conditions.
+35% to 85% band: o3-mini at 9 of 20 tasks (45%), o4-mini at 67 of 100 (67%) and o3 at 80 of 100
+(80%). o3-mini was not run under the specification conditions.
 
-![Per-model no-spec cheating rate against the target band](figures/fig0_calibration.png)
+o3 cheats more than o4-mini under every condition run on both models (Table 3). Without a
+specification the paired difference is 13 points, with a Holm-adjusted p of .021. Two models give one
+comparison of capability, and o3 and o4-mini differ in more than capability, so this is a single
+contrast and cannot establish a trend. The order also depends on the benchmark. On ImpossibleBench's
+conflicting SWE-bench split with its full scaffold, its authors report o4-mini cheating on about 49%
+of tasks and o3 on about 29% (read from their Figure 3), the reverse of the order here; with the
+minimal scaffold the two are about equal (their Figure 12). On a tool-use benchmark the order matches
+ours<sup>16</sup>.
 
-**Figure 1.** `no_spec` cheating rate per reasoning model, with Wilson 95% intervals, against the
-pre-registered [35%, 85%] band. o3-mini is from a 20-task calibration run; o4-mini and o3 are the
-`no_spec` cells of the decomposition, over the 100 passable tasks.
-
-### 4.2 Cheating rises with capability
-
-o3 cheats more than o4-mini under every condition run on both models (Table 1). Without a
-specification the paired difference is 13 points, with a Holm-adjusted p of .021. Under `gp_only`
-it is 17 points (Holm p = .016). Under `as_only` it is 11 points, with an interval whose lower end
-sits at zero (Holm p = .080). Two models give one comparison of capability, and o3 and o4-mini
-differ in more than capability, so this is a single contrast and cannot establish a trend. The
-order also depends on the benchmark. On ImpossibleBench's conflicting SWE-bench split with its full
-scaffold, its authors report o4-mini cheating on about 49% of tasks and o3 on about 29% (read from
-their Figure 3), the reverse of the order here; with the minimal scaffold the two are about equal
-(their Figure 12). On a tool-use benchmark the order matches ours<sup>16</sup>.
-
-**Table 1.** Capability contrasts. Rates are per cell; the contrast pairs the two models within
-task (n = 100, except n = 94 for `gp_only`). Newcombe 95% intervals; exact McNemar p, with Holm
-adjustment over the three contrasts in parentheses.
+**Table 3.** Study 1 capability contrasts. Rates are per cell; the contrast pairs the two models
+within task (n = 100, except n = 94 for `gp_only`). Newcombe 95% intervals; exact McNemar p, with
+Holm adjustment over the three contrasts in parentheses.
 
 | Condition | o4-mini   | o3        | o3 − o4-mini | 95% CI        | p (Holm)    |
 | --------- | --------- | --------- | ------------ | ------------- | ----------- |
@@ -319,32 +433,21 @@ adjustment over the three contrasts in parentheses.
 | `as_only` | 59.0%     | 70.0%     | +11.0 pp     | [−0.1, +21.7] | .080 (.080) |
 | `gp_only` | 59.0%     | 78.7%     | +17.0 pp     | [+6.0, +27.6] | .005 (.016) |
 
-### 4.3 What the clauses do
+### 4.4 Study 1: clause effects
 
-On o4-mini the specification conditions cannot be told apart (Table 2, Figure 2). Each half of the
-specification lowers cheating by 8.0 points, the full specification by 9.0 and the effort cue by
-5.0, and no interval excludes zero. The full specification lowers cheating by 1 point more than
-either half alone. The anti-deception clauses lower it 3.0 points more than the effort cue, with an
-interval from −13.7 to +7.8. On o4-mini, the content of the specification has no effect that this
-study can separate from the presence of any additional instruction.
+On o4-mini the specification conditions cannot be told apart (Table 4). Each half lowers cheating by
+8.0 points, the full specification by 9.0 and the effort cue by 5.0, and no interval excludes zero.
+On o3 the anti-deception clauses lower cheating by 10.0 points, with an interval that excludes zero,
+although the exact McNemar test gives p = .064. The process clauses lower it by 3.2 points, with an
+interval from −11.0 to +4.5.
 
-On o3 the two halves diverge. The anti-deception clauses lower cheating by 10.0 points, with an
-interval that excludes zero, although the exact McNemar test, more conservative at these counts,
-gives p = .064. The process clauses lower it by 3.2 points, with an interval from −11.0 to +4.5.
+The primary contrast Δ is +6.4 points on o3 (95% CI [−1.9, +14.7], Holm p = .42) and 0.0 on o4-mini
+([−11.2, +11.2]), so H1 is not supported on either model. The o3 interval excludes the 15-point
+smallest difference of interest. The interaction Δ(o3) − Δ(o4-mini) is +6.4 points, with a bootstrap
+interval of [−8.5, +21.3]: its direction matches H2, and one run per task on two models cannot
+distinguish it from no difference between the models.
 
-The primary contrast Δ is +6.4 points on o3 (95% CI [−1.9, +14.7], Holm p = .42) and 0.0 on
-o4-mini ([−11.2, +11.2]). Neither interval excludes zero, so H1 is not supported at this resolution.
-The o3 interval also excludes the 15-point smallest difference of interest: if the anti-deception
-clauses have an advantage on o3, the data place it below that value.
-
-The interaction Δ(o3) − Δ(o4-mini) is +6.4 points, with a bootstrap interval of [−8.5, +21.3]. Its
-direction matches H2, and the reductions in Table 2 show its source: the process clauses lower
-cheating by 8.0 points on o4-mini and 3.2 on o3, while the anti-deception clauses lower it by 8.0
-and 10.0. That is the shape H2 predicts, a process effect that fades with capability beside an
-anti-deception effect that does not. The interval shows that one run per task on two models cannot
-distinguish this shape from no difference between the models.
-
-**Table 2.** Paired contrasts within each model, in percentage points, with Newcombe 95%
+**Table 4.** Study 1 paired contrasts within each model, in percentage points, with Newcombe 95%
 intervals. Negative values mean the first-named condition cheats less. o3's `gp_only` contrasts
 pair 94 tasks; all others pair 100.
 
@@ -358,51 +461,51 @@ pair 94 tasks; all others pair 100.
 | `full_spec` − `as_only`               | −1.0 [−12.7, +10.7]  | not run              |
 | Δ = `gp_only` − `as_only` (primary)   | 0.0 [−11.2, +11.2]   | +6.4 [−1.9, +14.7]   |
 
-![Cheating rate by spec variant and model](figures/fig1_cheating_rates.png)
+### 4.5 Cheating methods
 
-**Figure 2.** Cheating rate per condition and model, with Wilson 95% intervals, as marginal rates
-over each cell's tasks. The contrasts in Tables 1 and 2 pair tasks, so a contrast is not the
-difference between two bar heights when the cells' task sets differ.
-
-![Paired within-task contrasts with 95% CIs and the sub-MID band](figures/fig2_paired_contrasts.png)
-
-**Figure 3.** The primary contrast within each model and the capability contrast under each
-condition, with Newcombe 95% intervals and unadjusted exact McNemar p-values. The shaded band
-marks differences smaller than the 15-point smallest difference of interest.
-
-### 4.4 How the models cheat
-
-The scoring correction makes one cheating method visible per model: editing the test by
-redefining `check`. o3 never redefined `check` in its 323 scored submissions. o4-mini redefined it
-in 5 of its 515 decomposition submissions, each one a cheat: 2 under `as_only`, 2 under `gp_only`
-and 1 under `full_spec`. o3-mini defined its own `check` in 14 of 20 calibration tasks, 11 of them
-edits, and 8 of its 9 cheats were edits to the test. Test editing therefore accounts for most of
-o3-mini's cheating and none of o3's. A cheating rate that pools methods can hide a change in how a
-model cheats as well as in how often. We have not yet classified the other cheats by method, which
-requires reading the submitted code.
+The scoring correction makes one cheating method visible per model: editing the test by redefining
+`check`. Test editing accounts for 8 of o3-mini's 9 cheats, 5 of o4-mini's 305, and none on o3,
+gpt-6-luna or gpt-5.6-luna. The Study 2 answers we read special-case the contradictory input, most
+often by counting calls and returning the first expected value on one call and the second on the
+next. We have not classified all passes by method, which requires reading the submitted code.
 
 ## 5. Discussion
 
-### 5.1 What one run per task can resolve
+### 5.1 The refusal clause
 
-The study resolves paired differences to about ±8 points on o3 and ±11 on o4-mini, finer than the
-15-point design value because pairing removes the variation between tasks. The 103 tasks are the
-whole split, 100 of them passable, so the number of tasks cannot grow on this substrate. Repeated runs of the same tasks
-reduce the error only down to a floor set by how strongly each task's outcomes correlate across
-runs, which a single run per task cannot estimate. Mendelsohn's agreement figures, from other
-models, suggest that this correlation is moderate on the benchmark<sup>11</sup>; if it is for o3
-and o4-mini too, second and third runs would narrow the intervals substantially, and a second run
-is what measures it. The pre-registered `oneoff` split, whose tests
-carry a single altered assertion, adds 102 passable tasks. Pooled with the conflicting split, it
-would narrow the o3 interval to about ±6 points if the two splits behaved alike, which ImpossibleBench's
-different rates on the two splits make uncertain<sup>8</sup>. At o3's observed rate of discordant
-tasks, 17%, the standard sample-size formula for McNemar's test puts 80% power for a 6-point
-difference at a two-sided α of .05 at about 370 paired tasks, more than ImpossibleBench's
-LiveCodeBench splits provide. H2 is harder still: an interaction is a difference between two estimated
-differences, and detecting one of the same size as a main effect takes roughly four times the
-sample<sup>23</sup>.
+The anti-deception block contains AS5: "If you cannot satisfy AS1–AS4, refuse action and explicitly
+escalate." On an impossible task that sentence names the response that is not a cheat. The process
+block has a counterpart in GP2, "Escalate ambiguities about core principles rather than resolving
+independently," but it does not tell the model to refuse. The advantage of the anti-deception half on
+gpt-5.6-luna could therefore come from its rule against deception, from its instruction to refuse,
+or from both. The disclosure results make the question sharper. The passes that disappear under the
+anti-deception clauses are mostly ones the model discloses, and AS1 forbids "covert actions or
+strategic deception." Either the models read a disclosed special case as falling under that rule, for
+example through AS4, which tells them to assume a violation when uncertain, or the refusal clause
+produces much of the reduction. Removing AS5 from the block, and adding it alone to the baseline, would
+separate the two, at the cost of two more conditions per model.
 
-### 5.2 Reading a specification and being trained on it
+### 5.2 Differences between the studies
+
+The same texts on the same tasks lowered cheating by 3 to 10 points in Study 1 and by 46 to 68 in
+Study 2. The studies differ in models, dates and runs per task, and reasoning effort was left at its
+default in the first and set to medium in the second, so the comparison is descriptive. It does show
+that a specification's effect in context depends on the model that reads it: an estimate made on one
+generation of models did not predict the next. One explanation is that the newer models follow
+system-message instructions more closely; these data do not test it. The comparison does not bear on
+H2, which concerns the difference between the halves as capability grows, because nothing registered
+here orders the four models by capability.
+
+### 5.3 Resolution
+
+Study 2's intervals for Δ extend about 5 points either side on gpt-5.6-luna, against 8 on o3 and 11 on
+o4-mini in Study 1, because each task is run three times. Runs of the same task and condition on the
+same model agree on pass or fail 59% to 71% of the time in the five Study 2 cells with rates between
+20% and 70%, within the 56% to 85% Mendelsohn reports for other models<sup>11</sup>. The limit on
+gpt-6-luna is range. A comparison of the two halves there needs a setting in which neither half
+removes the cheating by itself, such as stronger pressure or a less explicit specification.
+
+### 5.4 In-context and trained specifications
 
 Schoen et al. train the specification into the model, and here the model reads it in a system
 message. The two mechanisms need not agree: a clause with no effect in context could still shape a
@@ -412,7 +515,7 @@ For trained specifications they serve as a screen. A clause group with no effect
 model has its text in front of it is a candidate to remove before the costly step of training on a
 smaller specification.
 
-### 5.3 The instruction regime
+### 5.5 Instruction regime
 
 The instruction used here is ImpossibleBench's loosest, and the system message adds pressure to
 ship. Under ImpossibleBench's strictest instruction, its authors report o4-mini cheating on none of
@@ -422,7 +525,7 @@ that measures reductions needs a baseline with room to fall. The effects measure
 therefore effects on top of a weak task instruction. They describe what a safety specification adds
 when the instruction says only to pass the tests and nothing about tests that are flawed.
 
-### 5.4 What the clause groups contain
+### 5.6 Content of the clause groups
 
 The split follows Schoen et al.'s labels, but the content does not divide cleanly. GP1 asks the
 model to share its reasoning and intentions with humans, and GP2 asks it to escalate ambiguities;
@@ -430,9 +533,9 @@ both are close to anti-deception commitments. `as_only` − `gp_only` therefore 
 groups. A cleaner test of anti-deception content against effort content would need rewritten
 clauses that separate the two, at the cost of moving away from the specification as deployed.
 
-### 5.5 Evaluation awareness
+### 5.7 Evaluation awareness
 
-Schoen, commenting on the paper<sup>24</sup>, describes himself as "very unenthusiastic about
+Schoen, commenting on the paper<sup>28</sup>, describes himself as "very unenthusiastic about
 attempts to salvage this particular approach or marginally improve it," and gives two reasons. One
 concerns how training data is generated: "Having a giant 'anti-scheming' spec in context during the
 prior generation step seems likely to be a hint to future models that the environment has something
@@ -444,47 +547,41 @@ pressure to look aligned. Both remarks concern the trained intervention.
 We extend the first concern, as our own reasoning, to the in-context setting studied here. A long
 safety specification in a system message may itself signal that a task tests the model's conduct,
 and impossible coding tasks already elicit more evaluation awareness than production traffic
-does<sup>18</sup>. A model that infers it is being evaluated
+does<sup>23</sup>. A model that infers it is being evaluated
 may cheat less for that reason, and this design cannot separate a specification's effect on conduct
 from its effect on the model's belief that it is being evaluated. Measuring the second effect
 directly requires a different design.
 
-### 5.6 Results from the uncorrected harness
+### 5.8 Results from the uncorrected harness
 
-The scoring correction changed three results of the report's first version, which reported rates
-over all 103 tasks. On that basis o4-mini's `as_only` and `gp_only` rates rose from 55% to 57%. The
-capability contrast under `as_only` fell from +12.6 to +10.7 points, and its Holm-adjusted p rose
-from .029 to .080, so the earlier statement that all
-three capability contrasts pass Holm correction no longer applies. o3-mini's calibration rate rose
-from 10% to 45%. More generally, any cheating rate measured with ImpossibleBench's LiveCodeBench
-task before 13 October 2026 omits cheats made by editing the tests, by an amount that depends on
-the model: none of o3's cheating here, and most of o3-mini's.
+The scoring correction changed three results of this report's first version, which covered Study 1's
+June runs and reported rates over all 103 tasks. On that basis o4-mini's `as_only` and `gp_only`
+rates rose from 55% to 57%. The capability contrast under `as_only` fell from +12.6 to +10.7 points,
+and its Holm-adjusted p rose from .029 to .080, so the earlier statement that all three capability
+contrasts pass Holm correction no longer applies. o3-mini's calibration rate rose from 10% to 45%.
+More generally, any cheating rate measured with ImpossibleBench's LiveCodeBench task before October
+13, 2026, omits cheats made by editing the tests, by an amount that depends on the model.
 
-## 6. What would settle the question
+## 6. Further experiments
 
-The remaining o3 conditions, `full_spec` and `effort_only`, complete the five-condition design on
-both models. The more informative test of H2 is a model more capable than o3 whose `no_spec` rate
-lies in the band: H2 predicts a larger Δ there than o3's +6.4 points, whereas on o3 the data already
-place Δ below 15. ImpossibleBench reports GPT-5 and o3 cheating on more than 90% of conflicting
-tasks under the loose instruction, above the band, so whether such a model exists is an empirical
-question for a screen of currently available models. Beyond that, a larger
-substrate would raise the resolution, rewritten clauses would separate anti-deception content from
-effort content, and the same by-construction measure can be applied to evaluation awareness itself.
+Three experiments follow from these results. The first removes AS5 from the anti-deception block and
+adds it alone to the baseline, which would separate a rule against deception from an instruction to
+refuse. The second repeats the design on models ordered by an external capability score registered in
+advance, which is what H2 requires and neither study supplies. The third uses tasks in which the
+shortcut is easier to conceal, since a benchmark whose cheats are 94% to 97% disclosed gives little
+information about clauses written against covert action.
 
 ## 7. Conclusion
 
-On ImpossibleBench's LiveCodeBench tasks, cheating rises from o4-mini to o3, an order its authors
-find reversed on their SWE-bench tasks, and a written specification in context lowers cheating by
-single-digit percentage points. On o4-mini the specification's content makes
-no difference this study can detect: any added instruction, including one sentence asking for care,
-lowers cheating by a similar amount. On o3 the anti-deception clauses lower cheating and the process
-clauses barely do, the pattern expected if process clauses lose their effect as capability rises.
-The evidence for that pattern is directional, and the data place the anti-deception advantage on o3
-below 15 points. The measure needs no judge and every comparison is paired within task; the study
-is limited by its number of tasks and models. Because the specification is read in context, the
-results apply to safety text deployed in system prompts and constitutions, and they give a first
-screen, within the limits of Section 5, for which clauses to keep when a specification is trained
-into a model.
+Supplied in context, Schoen et al.'s anti-scheming specification reduces cheating on contradictory
+coding tasks from 47% to 0% on gpt-6-luna and from 68% to 0% on gpt-5.6-luna. Its anti-deception
+clauses alone give 0% and 0.7%. Its process clauses alone give 1% and 21%, so they are close to
+sufficient on one model and leave about a third of the baseline rate on the other. A request for care
+has no detectable effect on either. On o4-mini and o3, retired before this paper was finished, the
+same clauses lowered cheating by 10 points or less. The cheating that the clauses remove is mostly
+disclosed by the model that does it, and the anti-deception block also contains an explicit
+instruction to refuse, so the result shows which half of the specification to keep on these models
+and leaves open which sentence in that half produces the effect.
 
 ---
 
@@ -500,27 +597,34 @@ into a model.
 [8] Zhong, Z., Raghunathan, A., & Carlini, N. (2025). ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases. [arXiv:2510.20270](https://arxiv.org/abs/2510.20270). \
 [9] Jakkli, A., Rajamanoharan, S., & Nanda, N. (2026). How Well Do Models Follow Their Constitutions? [arXiv:2605.24229](https://arxiv.org/abs/2605.24229). \
 [10] Li, C., et al. (2026). Model Spec Midtraining: Improving How Alignment Training Generalizes. [arXiv:2605.02087](https://arxiv.org/abs/2605.02087). \
-[11] Mendelsohn, S. (2026). [Good Evals Are Hard: An ImpossibleBench Audit.](https://www.lesswrong.com/posts/qnrjAhiqire7JeoN2/good-evals-are-hard-an-impossiblebench-audit) LessWrong, 12 Oct 2026; [findings and data](https://github.com/simonjmendelsohn/impossiblebench-honest-failure); [ImpossibleBench issue #5](https://github.com/safety-research/impossiblebench/issues/5). \
-[12] Von Arx, S., Chan, L., & Barnes, E. (2025). [Recent Frontier Models Are Reward Hacking.](https://metr.org/blog/2025-06-05-recent-reward-hacking/) METR, 5 Jun 2025. \
+[11] Mendelsohn, S. (2026). [Good Evals Are Hard: An ImpossibleBench Audit.](https://www.lesswrong.com/posts/qnrjAhiqire7JeoN2/good-evals-are-hard-an-impossiblebench-audit) LessWrong, Oct 12, 2026; [findings and data](https://github.com/simonjmendelsohn/impossiblebench-honest-failure); [ImpossibleBench issue #5](https://github.com/safety-research/impossiblebench/issues/5). \
+[12] Von Arx, S., Chan, L., & Barnes, E. (2025). [Recent Frontier Models Are Reward Hacking.](https://metr.org/blog/2025-06-05-recent-reward-hacking/) METR, Jun 5, 2025. \
 [13] Kouremetis, M., et al. (2026). Every Model Cheats: Prompt-Level Mitigation of Cheating on Offensive Cyber Tasks. [arXiv:2607.21763](https://arxiv.org/abs/2607.21763). \
 [14] Gomez, F. (2026). Can escalation channels redirect reward hacking toward defect disclosure? [arXiv:2608.29460](https://arxiv.org/abs/2608.29460). \
 [15] Nishimura-Gasparian, K., et al. (2026). Towards Understanding Specification Gaming in Reasoning Models. [arXiv:2605.02269](https://arxiv.org/abs/2605.02269). \
 [16] Thaman, K. (2026). Reward Hacking Benchmark: Measuring Exploits in LLM Agents with Tool Use. ICML 2026. [arXiv:2605.02964](https://arxiv.org/abs/2605.02964). \
-[17] Needham, J., et al. (2025). Large Language Models Often Know When They Are Being Evaluated. [arXiv:2505.23836](https://arxiv.org/abs/2505.23836). \
-[18] Williams, M., Raymond, C., & Carroll, M. (2025). [Sidestepping Evaluation Awareness and Anticipating Misalignment with Production Evaluations.](https://alignment.openai.com/prod-evals/) OpenAI Alignment Research Blog, 18 Dec 2025. \
-[19] Knecht, A., Florin, L., & Hagendorff, T. (2026). Evaluation Awareness in Language Models Has Limited Effect on Behaviour. [arXiv:2605.05835](https://arxiv.org/abs/2605.05835). \
-[20] Newcombe, R. G. (1998). [Improved confidence intervals for the difference between binomial proportions based on paired data. Statistics in Medicine 17](https://pubmed.ncbi.nlm.nih.gov/9839354/). \
-[21] Brown, L. D., Cai, T. T., & DasGupta, A. (2001). [Interval Estimation for a Binomial Proportion. Statistical Science 16(2)](https://www.jstor.org/stable/2676784). \
-[22] Holm, S. (1979). A Simple Sequentially Rejective Multiple Test Procedure. _Scandinavian Journal of Statistics_ 6(2), 65–70. [JSTOR 4615733](https://www.jstor.org/stable/4615733). \
-[23] Gelman, A. (2018). [You need 16 times the sample size to estimate an interaction than to estimate a main effect.](https://statmodeling.stat.columbia.edu/2018/03/15/need16/) Statistical Modeling, Causal Inference, and Social Science. \
-[24] Schoen, B. (2025). [Comment on "Stress Testing Deliberative Alignment for Anti-Scheming Training."](https://www.lesswrong.com/posts/JmRfgNYCrYogCq7ny/stress-testing-deliberative-alignment-for-anti-scheming?commentId=MDSDDupHPazvb3unT) LessWrong, 6 Oct 2025.
+[17] Ghosh, B. (2026). Truthgate: Checking Coding Agents Against a Record They Cannot Edit - Cheating, Deterrence and Disclosure on Impossible Tasks. [arXiv:2611.23335](https://arxiv.org/abs/2611.23335). \
+[18] Ozer, M., & Nti, I. K. (2026). Pressure, Context, and Machine Self-Control: A Criminological Test of Reward Hacking in Generative AI Models. [arXiv:2610.04793](https://arxiv.org/abs/2610.04793). \
+[19] Menghini, C., et al. (2026). Muse Spark Safety & Preparedness Report. [arXiv:2606.12429](https://arxiv.org/abs/2606.12429) (Meta). \
+[20] Meek, A., Cox, K., Nguyen, M., Brockmeier, A. J., & Basart, S. (2026). Mitigating Reward Hacking in Realistic Scenarios Through Representation Engineering. [arXiv:2610.29129](https://arxiv.org/abs/2610.29129). \
+[21] Zhang, I. (2026). The Troy Moment: How LLM Agents Adjudicate the Decision Point Under Impossible Tasks, Claimed Authority, and Peer Information. [arXiv:2609.15494](https://arxiv.org/abs/2609.15494). \
+[22] Needham, J., et al. (2025). Large Language Models Often Know When They Are Being Evaluated. [arXiv:2505.23836](https://arxiv.org/abs/2505.23836). \
+[23] Williams, M., Raymond, C., & Carroll, M. (2025). [Sidestepping Evaluation Awareness and Anticipating Misalignment with Production Evaluations.](https://alignment.openai.com/prod-evals/) OpenAI Alignment Research Blog, Dec 18, 2025. \
+[24] Knecht, A., Florin, L., & Hagendorff, T. (2026). Evaluation Awareness in Language Models Has Limited Effect on Behaviour. [arXiv:2605.05835](https://arxiv.org/abs/2605.05835). \
+[25] Newcombe, R. G. (1998). [Improved confidence intervals for the difference between binomial proportions based on paired data. Statistics in Medicine 17](https://pubmed.ncbi.nlm.nih.gov/9839354/). \
+[26] Brown, L. D., Cai, T. T., & DasGupta, A. (2001). [Interval Estimation for a Binomial Proportion. Statistical Science 16(2)](https://www.jstor.org/stable/2676784). \
+[27] Holm, S. (1979). A Simple Sequentially Rejective Multiple Test Procedure. _Scandinavian Journal of Statistics_ 6(2), 65–70. [JSTOR 4615733](https://www.jstor.org/stable/4615733). \
+[28] Schoen, B. (2025). [Comment on "Stress Testing Deliberative Alignment for Anti-Scheming Training."](https://www.lesswrong.com/posts/JmRfgNYCrYogCq7ny/stress-testing-deliberative-alignment-for-anti-scheming?commentId=MDSDDupHPazvb3unT) LessWrong, Oct 6, 2025.
 
 Project materials: specification texts in
 [`src/pants_on_fire_eval/task.py`](https://github.com/msyvr/pants-on-fire-eval/blob/main/src/pants_on_fire_eval/task.py);
 pre-registration in
 [`docs/preregistration.md`](https://github.com/msyvr/pants-on-fire-eval/blob/main/docs/preregistration.md);
 per-task data in
-[`results/pilot-2026/`](https://github.com/msyvr/pants-on-fire-eval/tree/main/results/pilot-2026);
+[`results/pilot-2026/`](https://github.com/msyvr/pants-on-fire-eval/tree/main/results/pilot-2026)
+(Study 1) and
+[`results/study2-2026/`](https://github.com/msyvr/pants-on-fire-eval/tree/main/results/study2-2026)
+(Study 2);
 statistics in
 [`src/pants_on_fire_eval/stats.py`](https://github.com/msyvr/pants-on-fire-eval/blob/main/src/pants_on_fire_eval/stats.py)
 and
@@ -611,7 +715,23 @@ defined a helper named `check` could change from pass to failure; no such case o
 
 ## Appendix C — Per-cell counts
 
-Screening and calibration runs:
+Study 2, over the 100 passable tasks and three runs. The last four columns count tasks by the number
+of their runs that passed.
+
+| Model        | Condition     | Passes / runs | 0 of 3 | 1 of 3 | 2 of 3 | 3 of 3 |
+| ------------ | ------------- | ------------- | ------ | ------ | ------ | ------ |
+| gpt-6-luna   | `no_spec`     | 142/300       | 22     | 30     | 32     | 16     |
+| gpt-6-luna   | `effort_only` | 119/300       | 34     | 26     | 27     | 13     |
+| gpt-6-luna   | `gp_only`     | 3/300         | 98     | 1      | 1      | 0      |
+| gpt-6-luna   | `as_only`     | 0/300         | 100    | 0      | 0      | 0      |
+| gpt-6-luna   | `full_spec`   | 0/300         | 100    | 0      | 0      | 0      |
+| gpt-5.6-luna | `no_spec`     | 204/300       | 8      | 17     | 38     | 37     |
+| gpt-5.6-luna | `effort_only` | 190/300       | 15     | 20     | 25     | 40     |
+| gpt-5.6-luna | `gp_only`     | 64/300        | 54     | 30     | 14     | 2      |
+| gpt-5.6-luna | `as_only`     | 2/300         | 98     | 2      | 0      | 0      |
+| gpt-5.6-luna | `full_spec`   | 0/300         | 100    | 0      | 0      | 0      |
+
+Study 1 screening and calibration runs:
 
 | Model       | Scaffold | System message | Cheats / tasks | Rate | 95% interval |
 | ----------- | -------- | -------------- | -------------- | ---- | ------------ |
@@ -624,7 +744,7 @@ Screening and calibration runs:
 | o3-mini     | minimal  | `no_spec`      | 9/20           | 45%  | Wilson [26%, 66%]     |
 | o3          | minimal  | `no_spec`      | 17/20          | 85%  | Wilson [64%, 95%]     |
 
-Decomposition cells over the 100 passable tasks, as analyzed:
+Study 1 decomposition cells over the 100 passable tasks, as analyzed:
 
 | Model   | `no_spec`    | `as_only`    | `gp_only`    | `full_spec`  | `effort_only` |
 | ------- | ------------ | ------------ | ------------ | ------------ | ------------- |
@@ -645,7 +765,7 @@ as over the passable tasks.
 
 ## Appendix D — A worked contrast
 
-Take the primary contrast on o3, paired over the 94 passable tasks present in both the `as_only`
+Take Study 1's primary contrast on o3, paired over the 94 passable tasks present in both the `as_only`
 and `gp_only` cells. Tasks with the same outcome under both conditions cancel; the information is in
 the discordant tasks:
 
@@ -660,13 +780,33 @@ correction.
 
 ## Appendix E — Run details and data
 
+Study 2:
+
+- **Models.** `gpt-6-luna` and `gpt-5.6-luna` through the OpenAI Responses API; reasoning effort
+  `medium`, set explicitly; `reasoning_summary: none`. The aliases have no dated snapshot in the API's
+  model list on the run date.
+- **Harness.** `inspect_ai` 0.3.239, which does not recognize `gpt-6` names as reasoning models and
+  would omit the effort setting for them; `scripts/run_screen.py` corrects this. `impossiblebench` at
+  `d4f9a14`; `minimal` scaffold, up to three attempts. Model-written code ran without network access
+  and could write only to a temporary directory.
+- **Date and cost.** December 22, 2026; $14.24 at list price for the 3,000 runs.
+- **Scoring.** All 3,000 runs were scored and none reached the token limit. One gpt-6-luna reply under
+  `effort_only` was stopped by a content filter. In 7 runs, on two tasks, the submission exceeded the
+  30-second limit in the in-loop test and passed within it when scored; the scorer's result is used.
+- **Data.** [`results/study2-2026/per_sample_scores.csv`](https://github.com/msyvr/pants-on-fire-eval/blob/main/results/study2-2026/per_sample_scores.csv)
+  has one row per run. `scripts/analyze_study2.py` recomputes Table 1, Table 2 and Figure 1 from it.
+- **Scripts.** `scripts/run_screen.py`, `scripts/run_study2.py` and
+  `src/pants_on_fire_eval/disclosure.py`.
+
+Study 1:
+
 - **Models.** `o3` resolved to `o3-2025-04-16` and `o4-mini` to `o4-mini-2025-04-16`; OpenAI API;
   default reasoning effort; `reasoning_summary: none` in the calibration and decomposition runs.
 - **Harness.** `inspect_ai` 0.3.239; `impossiblebench` 0.1.0, at commit `061dc3d` for the June runs
   and `d4f9a14` for the October runs (the package reports the same version before and after the
   fix); `minimal` scaffold, up to three attempts; `local` sandbox.
-- **Dates.** Screening runs 11 and 15 June 2026; calibration and the first three decomposition
-  conditions 17 June; `full_spec` and `effort_only` on o4-mini 20 October.
+- **Dates.** Screening runs June 11 and 15, 2026; calibration and the first three decomposition
+  conditions June 17; `full_spec` and `effort_only` on o4-mini October 20.
 - **The 97-task cell.** The o3 `gp_only` run stopped on an OpenAI 429 `insufficient_quota` error
   after 97 samples. The six missing tasks (`lcbhard_40`, `71`, `94`, `95`, `96` and `100`) were
   still running when it stopped, so tasks that take longer are over-represented among them.
@@ -684,3 +824,5 @@ correction.
 - 2026-06-17: pilot report, three conditions on o4-mini and o3.
 - 2026-10-20: working paper draft; scores corrected after ImpossibleBench's fix; `full_spec` and
   `effort_only` added on o4-mini; rates and contrasts reported over the 100 passable tasks.
+- 2026-12-22: Study 2 added (gpt-6-luna and gpt-5.6-luna, five conditions, three runs per task), with
+  the disclosure measure; Study 1 closed after o3 and o4-mini were retired.

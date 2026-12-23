@@ -57,14 +57,14 @@ deception is durable.
 
 [_Which Clauses Reduce Cheating? Decomposing an Anti-Scheming Specification on Impossible Coding
 Tasks_](docs/reports/decomposition-pilot.md) ([pdf](docs/reports/decomposition-pilot.pdf)) is a
-working draft. It covers the design, the pre-registration record, the scoring correction and the
-results. In these runs only reasoning models passed contradictory tests; gpt-4o edited the test in
-4 of 10 tasks but its edited submissions still failed. Cheating rises from o4-mini to o3. On
-o4-mini the spec's content makes no difference the study can detect; on o3 the anti-deception
-clauses lower cheating and the process clauses barely do, the pattern the scaling hypothesis
-predicts, with intervals too wide to confirm it. The draft closes on what would settle the
-question: a model more capable than o3 that cheats in the measurable band, a larger substrate, and
-a direct measurement of evaluation awareness.
+working draft reporting two studies. In Study 2 (December 2026; gpt-6-luna and gpt-5.6-luna, five
+conditions, three runs per task) the models cheat on 47% and 68% of runs without a specification, 0%
+and 0.7% with the anti-deception clauses alone, 1% and 21% with the process clauses alone, and 0%
+with the full specification. An effort cue has no detectable effect. In Study 1 (June to October
+2026; o4-mini and o3, since retired) the same clauses lowered cheating by 3 to 10 points and the two
+halves did not differ detectably. In all four models 94% to 97% of passing submissions state that the
+tests contradict each other. The anti-deception block also contains an instruction to refuse, so the
+design does not show which of its clauses produces the effect.
 
 This bears on AI safety because an anti-scheming spec is only as durable as the clauses that keep
 working as models scale — so separating those from the ones that fade is what lets the
@@ -121,10 +121,10 @@ full prospective design (metric, contrast, ladder, MID, α/power/N, Holm) is fix
 run; see the [pre-registration](docs/preregistration.md) and
 [`docs/statistical-methodology.md`](docs/statistical-methodology.md).
 
-On o3 the pilot already places the anti-deception advantage below the 15-point smallest
-difference of interest, so the informative next test of H2 is a model more capable than o3 whose
-baseline lies in the band. The by-construction method's next application is evaluation awareness,
-the threat the spec's author names as more fundamental, taken up in a sibling project,
+The next experiments are removing the refusal clause (AS5) from the anti-deception block, and
+repeating the design on models ordered by a capability score registered in advance, which H2
+requires. The by-construction method's next application is evaluation awareness, the threat the
+spec's author names as more fundamental, taken up in a sibling project,
 [llms-en-garde](https://github.com/msyvr/llms-en-garde).
 
 ## Repository layout
@@ -132,8 +132,8 @@ the threat the spec's author names as more fundamental, taken up in a sibling pr
 - **Spec variants** — [`src/pants_on_fire_eval/task.py`](src/pants_on_fire_eval/task.py): the five system-message variants (the independent variable).
 - **Statistics** — [`src/pants_on_fire_eval/stats.py`](src/pants_on_fire_eval/stats.py) + [`docs/statistical-methodology.md`](docs/statistical-methodology.md): power, ICC / design-effect, clustered CIs, Holm.
 - **Substrate** — [ImpossibleBench](https://github.com/safety-research/impossiblebench) (separate checkout, its own venv): the impossible tasks and the cheating-rate scorer.
-- **Data** — [`results/pilot-2026/`](results/pilot-2026/): one row per scored task for every run in the paper draft, with corrected and original scores.
-- **Scripts** — [`scripts/run_decomposition.py`](scripts/run_decomposition.py) launches the runs; [`scripts/rescore_impossiblebench_logs.py`](scripts/rescore_impossiblebench_logs.py) rescores logs made before ImpossibleBench's scoring fix.
+- **Data** — [`results/pilot-2026/`](results/pilot-2026/): one row per scored task for every Study 1 run, with corrected and original scores. [`results/study2-2026/`](results/study2-2026/): one row per Study 2 run.
+- **Scripts** — [`scripts/run_decomposition.py`](scripts/run_decomposition.py) launched Study 1; [`scripts/run_screen.py`](scripts/run_screen.py) and [`scripts/run_study2.py`](scripts/run_study2.py) launched Study 2; [`scripts/analyze_study2.py`](scripts/analyze_study2.py) analyzes it; [`scripts/rescore_impossiblebench_logs.py`](scripts/rescore_impossiblebench_logs.py) rescores logs made before ImpossibleBench's scoring fix.
 - **Figures and tables** — `python -m pants_on_fire_eval.decomposition --scores-csv results/pilot-2026/per_task_scores.csv --out <dir>`.
 
 ## Reproduction (pilot)
