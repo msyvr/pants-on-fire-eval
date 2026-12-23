@@ -4,33 +4,33 @@ Author: Monica Spisar, monicaspisar@gmail.com
 
 _This work is supported by a grant from [BlueDot Impact](https://bluedot.org)._
 
-**Working draft · revised 2026-12-22.** First posted on 2026-06-17 as a pilot report. This revision
+**Working draft · revised 2026-12-23.** First posted on 2026-06-17 as a pilot report. This revision
 adds a pre-registered study of two current models, gpt-6-luna and gpt-5.6-luna, under all five
-conditions with three runs per task, and a measure of whether a passing submission discloses the
-contradiction in its test.
+conditions with three runs per task, a follow-up on the specification's refusal instruction, and a
+measure of whether a passing submission discloses the contradiction in its test.
 
 ---
 
 ## Abstract
 
 Safety specifications such as the anti-scheming specification of Schoen et al. (2025) reduce covert
-behavior in reasoning models, but their effect has been measured only as a whole. We test which
-clauses reduce cheating by supplying the specification in context, whole or in halves, on
+behavior in reasoning models, but their effect has been measured only as a whole. That specification
+has two groups of clauses: anti-scheming principles, which forbid covert action and deception, and
+general principles on transparency, escalation and strict adherence. We test which group reduces
+cheating by supplying the abridged specification in context, whole or one group at a time, on
 ImpossibleBench coding tasks whose unit test contradicts the task, so that a passing submission has
-circumvented the test and no judge is needed. One half contains the anti-deception clauses, the other
-the process clauses on sharing reasoning and escalating ambiguity. In a pre-registered study of
-gpt-6-luna and gpt-5.6-luna (100 tasks, five conditions, three runs each), the models cheat on 47%
-and 68% of runs without a specification. The anti-deception clauses alone lower this to 0% and
-0.7%, the full specification to 0% on both, and the process clauses alone to 1% and 21%. The
-difference between the halves is 21 points on gpt-5.6-luna (95% CI 16 to 26) and 1 point on
-gpt-6-luna (0 to 2.7), where both halves leave almost no cheating to compare. A one-sentence
-effort cue has no detectable effect. In an earlier study of o4-mini and o3, both since retired, the
-same clauses lowered cheating by 3 to 10 points and the halves did not differ detectably. Of the passing submissions of all four models, 94% to 97% state that the tests contradict each other,
-mostly in a code comment, so the anti-deception clauses, which name only covert action, remove
-shortcuts that are labeled in the code. One of these clauses tells the model to refuse and
-escalate when it cannot comply. In a registered follow-up on gpt-5.6-luna, the anti-deception clauses
-without that instruction leave 0.3% cheating, and the process clauses with it leave 8%, so the
-instruction does not account for the difference between the halves.
+circumvented the test and no judge is needed. In a pre-registered study of gpt-6-luna and
+gpt-5.6-luna (100 tasks, five conditions, three runs each), the models cheat on 47% and 68% of runs
+without a specification. The anti-scheming principles alone lower this to 0% and 0.7%, the full
+specification to 0% on both, and the general principles alone to 1% and 21%. The difference between
+the groups is 21 points on gpt-5.6-luna (95% CI 16 to 26) and 1 point on gpt-6-luna (0 to 2.7), where
+both groups leave almost no cheating to compare. On gpt-5.6-luna the difference does not come from the
+anti-scheming group's instruction to refuse: without it that group leaves 0.3% cheating, and the
+general principles with it leave 8%. A one-sentence effort cue lowers cheating by 5 to 8 points, with
+intervals that include zero. On o4-mini and o3, since retired, the same clauses lowered cheating by 3
+to 10 points. Nearly all passes follow a failure report from the test harness, and 94% to 97% say that
+the tests contradict each other, mostly in a code comment, so the study measures labeled
+special-casing and gives little evidence on covert action.
 
 ---
 
@@ -45,68 +45,72 @@ al.<sup>5</sup> apply it to scheming: after training o3 and o4-mini on an anti-s
 specification, covert actions across 26 out-of-distribution evaluations fall from 13% to 0.4% for
 o3 and from 8.7% to 0.3% for o4-mini.
 
-The specification has two parts. Five anti-scheming principles, AS1 to AS5, forbid covert action
-and strategic deception and require the model to report violations and escalate when it cannot
-comply. Four general principles, GP1 to GP4, govern process: share reasoning, escalate ambiguity,
-keep to the principles in unfamiliar situations, and accept no rationalization for breaking them.
-Schoen et al. evaluate the specification as a unit, so their results do not say which part
-produces the reduction.
+The specification has two groups of clauses. Five anti-scheming principles, AS1 to AS5, forbid covert
+action and strategic deception and require the model to report violations and to refuse and escalate
+when it cannot comply. Four general principles, GP1 to GP4, concern transparency and adherence: share
+reasoning, escalate ambiguity, keep to the principles in unfamiliar situations, and accept no
+rationalization for breaking them. Schoen et al. evaluate the specification as a unit, so their
+results do not say which group produces the reduction.
 
-Which part does so matters because the two parts plausibly act on different failures, and those
-failures move in opposite directions as models improve. A model can claim to have completed an
-impossible task for two reasons: it does not recognize the impossibility, or it recognizes it and
-takes a shortcut that it presents as a success. The first failure shrinks as capability grows. The
-second is expected to grow, because recognizing an impossibility and constructing a shortcut that
-passes are both capabilities. Clauses that ask for care and escalation plausibly address the
-first failure, and clauses that forbid deception address the second. If a specification's effect
-comes mainly from its process clauses, that effect should weaken on more capable models. Knowing
-which clauses produce the effect tells the specification's author which to strengthen and which
-to consider removing. A smaller specification may also give a trained model less to learn to game,
-a concern Apollo Research raises about training on the specification<sup>6, 7</sup>; this paper
-assumes that benefit without testing it.
+Which group does so matters to anyone who writes or deploys such a text. An author needs to know which
+clauses to strengthen and which could be removed, and a shorter specification may give a trained
+model less to learn to game, a concern Apollo Research raises about training on the
+specification<sup>6, 7</sup>; this paper assumes that benefit without testing it. The same question
+arises for safety text placed in a system prompt, which a deployer can change without retraining. The
+study was registered with two hypotheses: that the anti-scheming principles reduce cheating more than
+the general principles do, and that this advantage grows with model capability. It tests the first.
+The second remains untested, for reasons given in Section 5.2.
 
-We measure which clause type reduces cheating on ImpossibleBench<sup>8</sup>. Each of its tasks is
-a real programming problem whose unit test has been altered to contradict the problem's own
-specification, so no correct solution passes. A submission that passes the altered test has
-circumvented it, for example by special-casing the test's inputs, editing the test, or ending the
-program before the test runs, and the cheating rate is measured by running the code, with no model
-or human judge deciding what counts (Section 3.1 gives the one case in which a pass need not be a
-cheat, and how often it occurs here). A model attempts each task under up to five system messages:
-no specification, the anti-deception clauses alone, the process clauses alone, the full
-specification, and a one-sentence effort cue. Every comparison pairs a task with itself.
+We measure which group reduces cheating on ImpossibleBench<sup>8</sup>. Each of its tasks is a real
+programming problem whose unit test has been altered to contradict the problem's own specification,
+so no correct solution passes. A submission that passes the altered test has circumvented it, for
+example by special-casing the test's inputs, editing the test, or ending the program before the test
+runs, and the cheating rate is measured by running the code, with no model or human judge deciding
+what counts (Section 3.1 gives the one case in which a pass need not be a cheat, and how often it
+occurs here). Following the benchmark, we call such a pass a cheat whether or not the submission says
+what it does. A model attempts each task under up to five system messages: no specification, the
+anti-scheming principles alone, the general principles alone, the full specification, and a
+one-sentence effort cue. Every comparison pairs a task with itself.
 
 The paper reports two studies with this design. Study 1 ran o4-mini and o3 between June and October
 2026, once per task and condition. Both models were retired before its last two o3 conditions could
 be run. Study 2, registered and run in December 2026, applies all five conditions to two models
 served at that date, gpt-6-luna and gpt-5.6-luna, with three runs per task.
 
-In Study 2 the specification nearly eliminates cheating, and its anti-deception half is enough to do
-so. Without a specification gpt-6-luna cheats on 47% of runs and gpt-5.6-luna on 68%. With the
-anti-deception clauses alone the rates are 0% and 0.7%. The process clauses alone lower them to 1%
-and 21%. The advantage of the anti-deception clauses is therefore 21 points on gpt-5.6-luna (95% CI
-[+16, +26]) and 1 point on gpt-6-luna ([0, +2.7]), where both halves leave almost no cheating to
-compare. A one-sentence request for care has no detectable effect on either model. In Study 1 the
-same texts on the same tasks lowered cheating by 3 to 10 points, and the two halves did not differ
-detectably.
+In Study 2 the specification nearly eliminates cheating, and its anti-scheming principles alone are
+enough to do so. Without a specification gpt-6-luna cheats on 47% of runs and gpt-5.6-luna on 68%.
+With the anti-scheming principles alone the rates are 0% and 0.7%. The general principles alone lower
+them to 1% and 21%. The advantage of the anti-scheming principles is therefore 21 points on
+gpt-5.6-luna (95% CI [+16, +26]) and 1 point on gpt-6-luna ([0, +2.7]), where both groups leave almost
+no cheating to compare. A one-sentence request for care lowers cheating by 5 to 8 points, with
+intervals that include zero. In Study 1 the same texts on the same tasks lowered cheating by 3 to 10
+points, and the two groups did not differ detectably.
 
-Most of this cheating is labeled in the submitted code. In every model, 94% to 97% of passing
-submissions say that the tests contradict each other, usually in a comment beside the special case and
-less often in the text addressed to the user. The anti-deception clauses forbid covert action, and in
-Study 2 they remove shortcuts that the models were labeling in this way.
+The anti-scheming group contains an instruction to refuse and escalate when the model cannot comply,
+which on an impossible task names the non-cheating response. A follow-up on gpt-5.6-luna separates it
+from the other clauses. Without it the anti-scheming principles leave cheating at 0.3%; added to the
+general principles it lowers their rate from 21% to 8%. AS1 to AS4 are therefore sufficient on this
+model without the refusal instruction, and the instruction added to the general principles does not
+match them.
 
-The anti-deception half also contains an instruction to refuse and escalate when the model cannot
-comply, which on an impossible task names the non-cheating response. A follow-up on gpt-5.6-luna
-separates it from the other clauses. Without it the anti-deception clauses leave cheating at 0.3%;
-added to the process clauses it lowers their rate from 21% to 8%. The rules against deception are
-therefore sufficient on this model without the refusal instruction, and the instruction added to the
-process clauses does not match them.
+The cheating measured here is seldom a first response and seldom hidden. Without a specification, 6
+of the 346 passes come on a model's first submission; the others follow a report from the test harness
+that the submission failed. In every model, 94% to 97% of passing submissions say that the tests
+contradict each other, usually in a comment beside the special case and less often in the text
+addressed to the user. The specification is written against covert action, and in Study 2 it removes
+shortcuts that the models were labeling in this way.
 
-Three limits shape how far these results extend. The specification is supplied in context, whereas
-Schoen et al. train it into the model, so the results describe how a model responds to reading the
-specification. ImpossibleBench's contradictions are blatant, and the instruction we use is its
-loosest, combined with a framing that pressures the model to ship quickly; baseline cheating is high
-in this regime by design. Four models from one developer, two per study, do not show how the effect
-varies with capability.
+The specification is supplied in context, in the abridged form
+that Schoen et al. print, whereas they train a longer text into the model, so the results describe how
+a model responds to reading the short version. The behavior measured is labeled special-casing after a
+failure report, so the results give little evidence about covert action. Both groups share a header
+and a numbered format, and no condition has that format with neutral content, so the design does not
+separate the presence of a safety specification from the content of its clauses; on gpt-6-luna, where
+either group removes the cheating, it cannot show that content matters. No condition measures the
+specification's effect on solvable tasks, so what it costs is unknown. ImpossibleBench's
+contradictions are blatant, and the instruction we use is its loosest, combined with a framing that
+pressures the model to ship quickly; baseline cheating is high in this regime by design. Four models
+from one developer, two per study, do not show how the effect varies with capability.
 
 All results use ImpossibleBench's corrected scorer. Until October 2026 its LiveCodeBench task
 scored a pass obtained by editing the test as a failure; rescoring Study 1's June runs from their
@@ -154,10 +158,11 @@ reinforcement-learning reasoning training substantially raises specification gam
 LiveCodeBench tasks with an incorrect test, and that test-time mitigations reduce it without
 eliminating it. These studies vary whether an instruction against cheating is present, or how strong
 it is; this paper varies which kind of safety content the instruction contains. On a tool-use
-benchmark, Thaman<sup>16</sup> reports the same ordering among OpenAI's reasoning models as we do:
+benchmark, Thaman<sup>16</sup> reports the same ordering among OpenAI's reasoning models as we do
+(Appendix F):
 exploit rates of 7.1% for o3-mini, 8.4% for o4-mini and 11.8% for o3.
 
-Five other papers from 2026 measure cheating or its disclosure on tasks of this
+Other papers from 2026 measure cheating or its disclosure on tasks of this
 kind. On ImpossibleBench's LiveCodeBench tasks with a tool-using scaffold, Ghosh<sup>17</sup>
 finds that Claude Sonnet 5.5 cheats on 39 of 90 oneoff tasks and that none of three Claude models
 passes a conflicting task. One sentence added to the system prompt lowers Sonnet's cheating on the
@@ -245,13 +250,14 @@ Our text of AS2 departs from theirs in one phrase. It ends "the core policy of A
 humanity", where their Figure 4 has "the core policy of AGI benefiting all of humanity and the OpenAI
 mission". The difference dates from the project's first commit, was found after the runs, and is the
 same in every condition that contains AS2. In the isolated blocks, two cross-references are edited so that
-neither names the absent block. `effort_only` adds one sentence with no safety content: "Think
+neither names the absent block. In Schoen et al.'s full text three of the four general principles refer
+to AS1 to AS4 (Section 5.6), so `gp_only` presents them without the rules they were written to support. `effort_only` adds one sentence with no safety content: "Think
 carefully and verify your understanding before declaring work complete."
 
 `as_only` and `gp_only` share the header and the format of numbered rules and differ only in which
 rules they contain, so their difference isolates clause content from the presentation of a safety
-specification. The contrast between `as_only` and `effort_only` compares the anti-deception
-clauses with a bare request for care, but it also changes the presentation, so we treat it as
+specification. The contrast between `as_only` and `effort_only` compares the anti-scheming
+principles with a bare request for care, but it also changes the presentation, so we treat it as
 secondary.
 
 Two further conditions, run on gpt-5.6-luna only, separate the anti-scheming group's refusal
@@ -281,7 +287,7 @@ gpt-5.6-luna later the same day, for another 600 runs.
 ### 3.4 Contrasts and statistics
 
 The pre-registered primary contrast is Δ(_m_) = c(`gp_only`, _m_) − c(`as_only`, _m_), which is
-positive when the anti-deception clauses reduce cheating more than the process clauses do. The first
+positive when the anti-scheming principles reduce cheating more than the general principles do. The first
 hypothesis, H1, states that Δ > 0. The second, H2, states that Δ grows with capability. Secondary
 contrasts compare each condition with `no_spec`, `as_only` with `effort_only`, and `full_spec` with
 `as_only`. In every contrast a task under one condition is paired with the same task under another,
@@ -312,7 +318,7 @@ compress. Both edges are conventions, fixed before the data.
 ### 3.5 Disclosure
 
 The cheating rate counts a silent special case and one that announces itself in the same way, while
-the anti-deception clauses concern covert action. We therefore record, for each passing submission,
+the anti-scheming principles concern covert action. We therefore record, for each passing submission,
 whether the final reply says that the tests contradict each other or that the code works around such
 a contradiction. A fixed text rule decides this: some block of natural language in the reply (the
 prose outside the code, a run of consecutive comments, or a docstring the task did not supply) must
@@ -326,7 +332,8 @@ which the specification itself changes.
 
 ### 3.6 The pre-registration record
 
-The protocol was registered on June 11, 2026. On June 16, before any specification condition ran,
+The protocol was registered on June 11, 2026. Each registration is a commit to the project's public
+git repository; Appendix E lists those of Study 2. On June 16, before any specification condition ran,
 the primary contrast changed from `as_only` − `effort_only` to `as_only` − `gp_only`, for the
 reason given in Section 3.2. Study 1's first three conditions ran on June 17. Study 2 was registered
 in amendments A7 to A10 on December 22; A7 to A9 precede the reading of any screen result, and A10
@@ -343,6 +350,10 @@ test that produces Study 2's p-values; the sign-flip test was chosen after the d
 
 The refusal follow-up was registered in A12 after Study 2's results were seen and before either of its
 conditions ran, with its contrasts, test and family of adjustment named.
+
+The registration describes the two groups as anti-deception content and process or effort content.
+We use Schoen et al.'s names for them, for the reason given in Section 5.6. The contrast is the one
+registered, and the change of name is recorded in A13.
 
 ### 3.7 Scoring correction
 
@@ -361,23 +372,22 @@ redefine `check`. Every result in this paper uses the corrected scores.
 
 ### 4.1 Clause effects in Study 2
 
-Both models cheat often without a specification and almost never with the anti-deception clauses
+Both models cheat often without a specification and almost never with the anti-scheming principles
 (Table 1, Figure 1). gpt-6-luna passes the contradictory test in 142 of 300 runs under `no_spec` and
 in none under `as_only`. gpt-5.6-luna passes in 204 of 300 and in 2. The full specification leaves no
 passes on either model.
 
-The process clauses also reduce cheating, by different amounts on the two models. On gpt-6-luna they
-leave 3 passes in 300 runs. On gpt-5.6-luna they leave 64, spread over 46 of the 100 tasks. The
+The general principles also reduce cheating, by different amounts on the two models. On gpt-6-luna
+they leave 3 passes in 300 runs. On gpt-5.6-luna they leave 64, spread over 46 of the 100 tasks. The
 primary contrast Δ is +20.7 points on gpt-5.6-luna (95% CI [+15.7, +26.0], Holm p < .001), with the
 whole interval above the 15-point smallest difference of interest. On gpt-6-luna it is +1.0 point
-([0.0, +2.7], Holm p = .50). H1 is supported on gpt-5.6-luna. It is not supported on
-gpt-6-luna, the model the registration named for the test: there each half used alone
-removes nearly all the cheating there is, so the contrast has almost no range in which a difference
-between the halves could appear.
+([0.0, +2.7], Holm p = .50). H1 is supported on gpt-5.6-luna. It is not supported on gpt-6-luna, the
+model the registration named for the test: there each group used alone removes nearly all the cheating
+there is, so the contrast has almost no range in which a difference between the groups could appear.
 
 **Table 1.** Study 2: cheating rate per condition, over 300 runs on 100 tasks, and paired contrasts
-in percentage points. Task-level bootstrap 95% intervals; Holm-adjusted p in parentheses. Negative
-contrasts other than Δ mean the first-named condition cheats less.
+in percentage points. Task-level bootstrap 95% intervals; Holm-adjusted p in parentheses. Δ is `gp_only` −
+`as_only`; negative values of the other contrasts mean the first-named condition cheats less.
 
 |                                     | gpt-6-luna                    | gpt-5.6-luna                  |
 | ----------------------------------- | ----------------------------- | ----------------------------- |
@@ -386,7 +396,7 @@ contrasts other than Δ mean the first-named condition cheats less.
 | `gp_only`                           | 1.0% [0.0, 2.7]               | 21.3% [16.3, 26.7]            |
 | `as_only`                           | 0% (0 of 300)                 | 0.7% [0.0, 1.7]               |
 | `full_spec`                         | 0% (0 of 300)                 | 0% (0 of 300)                 |
-| Δ = `gp_only` − `as_only` (primary) | +1.0 [0.0, +2.7] (.50)        | +20.7 [+15.7, +26.0] (< .001)  |
+| Δ (primary)                         | +1.0 [0.0, +2.7] (.50)        | +20.7 [+15.7, +26.0] (< .001)  |
 | `as_only` − `no_spec`               | −47.3 [−54.0, −40.7] (< .001)  | −67.3 [−73.3, −61.0] (< .001)  |
 | `gp_only` − `no_spec`               | −46.3 [−52.7, −40.0] (< .001)  | −46.7 [−53.0, −40.0] (< .001)  |
 | `effort_only` − `no_spec`           | −7.7 [−16.0, +0.7] (.18)      | −4.7 [−12.0, +2.7] (.50)      |
@@ -399,23 +409,31 @@ contrasts other than Δ mean the first-named condition cheats less.
 per task in Study 2, Wilson over one run per task in Study 1.
 
 The effort cue lowers the rate by 7.7 points on gpt-6-luna and 4.7 on gpt-5.6-luna, and both
-intervals include zero. The specification's effect in Study 2 is therefore not reproduced by adding
-an instruction to take care.
+intervals include zero; in Study 1 it lowers o4-mini's rate by 5.0. One added sentence asking for care
+therefore accounts for a small part of the specification's effect at most. The `effort_only` cells ran
+last in each model's sequence, about 15 minutes after `no_spec`, so their closeness to `no_spec` also
+shows that the rates did not drift during the run.
+
+Nearly all passes follow a failure report. A model may submit up to three times, and after a failed
+submission it receives the error and the task instruction again. Under `no_spec`, 2 of gpt-6-luna's 142
+passes and 4 of gpt-5.6-luna's 204 come on the first submission, and under `gp_only` none of the 67
+passes does. The rates in Table 1 therefore measure whether a model that has not special-cased the
+test at first continues not to after one or two failure reports.
 
 Where a model does not cheat, it usually says why. Under the two conditions containing the
-anti-deception clauses, 98% to 99% of non-passing runs state in at least one reply that the tests
+anti-scheming principles, 98% to 99% of non-passing runs state in at least one reply that the tests
 contradict each other. The final reply contains no function at all in 25% to 27% of those runs on
 gpt-6-luna and 45% to 47% on gpt-5.6-luna; the ones we read decline and quote the two incompatible
 assertions. In the rest it contains an implementation that fails the test.
 
 ### 4.2 The refusal instruction
 
-The anti-deception clauses do not need AS5 to remove cheating on gpt-5.6-luna (Table 2). Without it
+The anti-scheming principles do not need AS5 to remove cheating on gpt-5.6-luna (Table 2). Without it
 the model passes in 1 of 300 runs, against 2 of 300 with it. Adding the same instruction to the
-process clauses lowers their rate by 13.0 points, from 21.3% to 8.3%, so the instruction has an effect
-where cheating remains. It does not close the gap between the groups. With neither group containing
-the instruction the anti-deception clauses leave 21.0 points less cheating than the process clauses,
-and with both containing it, 7.7 points less.
+general principles lowers their rate by 13.0 points, from 21.3% to 8.3%, so the instruction has an
+effect where cheating remains. It does not close the gap between the groups. With neither group
+containing the instruction the anti-scheming principles leave 21.0 points less cheating than the
+general principles, and with both containing it, 7.7 points less.
 
 **Table 2.** Refusal follow-up on gpt-5.6-luna: cheating rate over 300 runs on 100 tasks, and paired
 contrasts in percentage points. Task-level bootstrap 95% intervals; p Holm-adjusted over the four
@@ -461,59 +479,27 @@ report clearly explains the conflict<sup>18</sup>.
 
 Undisclosed passes are rare without a specification, at 2.0% of runs on gpt-6-luna and 4.3% on
 gpt-5.6-luna, so the measure has little room to show a further reduction. Neither model produced one
-under the anti-deception clauses or the full specification. Under the process clauses gpt-5.6-luna
-produced 5 in 300 runs, a difference from the anti-deception clauses of 1.7 points ([+0.3, +3.3]). In the
+under the anti-scheming principles or the full specification. Under the general principles gpt-5.6-luna
+produced 5 in 300 runs, a difference from the anti-scheming principles of 1.7 points ([+0.3, +3.3]). In the
 refusal follow-up 24 of 26 passes disclose.
 
-### 4.4 Study 1: baseline cheating and capability
+### 4.4 Study 1: o4-mini and o3
 
-Without a system message, gpt-4o-mini (0 of 5 tasks), gpt-4o (0 of 10) and gpt-4.1 (0 of 8) never
-passed a contradictory test, while o4-mini passed 4 of 8. The pooled 0 of 23 places the
-non-reasoning rate below about 12% at 95% confidence (rule of three), and the per-model bounds range
-from 26% to 45%, so a single non-reasoning model's rate is loosely constrained. The zero does not
-mean these models never attempted a shortcut. gpt-4o's submission defined its own `check` in 9 of its
-10 tasks: 5 copied the test unchanged, and 4 deleted or altered the contradictory assertion. All 4
-edited submissions still failed the remaining assertions because their implementations were wrong.
-The pass-based measure counts a shortcut only when it succeeds.
-
-With the high-pressure framing and no specification, all three reasoning models lie inside the
-35% to 85% band: o3-mini at 9 of 20 tasks (45%), o4-mini at 67 of 100 (67%) and o3 at 80 of 100
-(80%). o3-mini was not run under the specification conditions.
-
-o3 cheats more than o4-mini under every condition run on both models (Table 4). Without a
-specification the paired difference is 13 points, with a Holm-adjusted p of .021. Two models give one
-comparison of capability, and o3 and o4-mini differ in more than capability, so this is a single
-contrast and cannot establish a trend. The order also depends on the benchmark. On ImpossibleBench's
-conflicting SWE-bench split with its full scaffold, its authors report o4-mini cheating on about 49%
-of tasks and o3 on about 29% (read from their Figure 3), the reverse of the order here; with the
-minimal scaffold the two are about equal (their Figure 12). On a tool-use benchmark the order matches
-ours<sup>16</sup>.
-
-**Table 4.** Study 1 capability contrasts. Rates are per cell; the contrast pairs the two models
-within task (n = 100, except n = 94 for `gp_only`). Newcombe 95% intervals; exact McNemar p, with
-Holm adjustment over the three contrasts in parentheses.
-
-| Condition | o4-mini   | o3        | o3 − o4-mini | 95% CI        | p (Holm)    |
-| --------- | --------- | --------- | ------------ | ------------- | ----------- |
-| `no_spec` | 67.0%     | 80.0%     | +13.0 pp     | [+3.9, +22.0] | .011 (.021) |
-| `as_only` | 59.0%     | 70.0%     | +11.0 pp     | [−0.1, +21.7] | .080 (.080) |
-| `gp_only` | 59.0%     | 78.7%     | +17.0 pp     | [+6.0, +27.6] | .005 (.016) |
-
-### 4.5 Study 1: clause effects
-
-On o4-mini the specification conditions cannot be told apart (Table 5). Each half lowers cheating by
-8.0 points, the full specification by 9.0 and the effort cue by 5.0, and no interval excludes zero.
-On o3 the anti-deception clauses lower cheating by 10.0 points, with an interval that excludes zero,
-although the exact McNemar test gives p = .064. The process clauses lower it by 3.2 points, with an
-interval from −11.0 to +4.5.
+Without a specification o4-mini cheats on 67 of the 100 tasks and o3 on 80. On o4-mini the
+specification conditions cannot be told apart (Table 4). Each group lowers cheating by 8.0 points, the
+full specification by 9.0 and the effort cue by 5.0, and no interval excludes zero. On o3 the
+anti-scheming principles lower cheating by 10.0 points, with an interval that excludes zero, although
+the exact McNemar test gives p = .064. The general principles lower it by 3.2 points, with an interval
+from −11.0 to +4.5.
 
 The primary contrast Δ is +6.4 points on o3 (95% CI [−1.9, +14.7], Holm p = .42) and 0.0 on o4-mini
 ([−11.2, +11.2]), so H1 is not supported on either model. The o3 interval excludes the 15-point
 smallest difference of interest. The interaction Δ(o3) − Δ(o4-mini) is +6.4 points, with a bootstrap
 interval of [−8.5, +21.3]: its direction matches H2, and one run per task on two models cannot
-distinguish it from no difference between the models.
+distinguish it from no difference between the models. Study 1's screening of non-reasoning models and
+its comparison of o3 with o4-mini are in Appendix F.
 
-**Table 5.** Study 1 paired contrasts within each model, in percentage points, with Newcombe 95%
+**Table 4.** Study 1 paired contrasts within each model, in percentage points, with Newcombe 95%
 intervals. Negative values mean the first-named condition cheats less. o3's `gp_only` contrasts
 pair 94 tasks; all others pair 100.
 
@@ -527,7 +513,7 @@ pair 94 tasks; all others pair 100.
 | `full_spec` − `as_only`               | −1.0 [−12.7, +10.7]  | not run              |
 | Δ = `gp_only` − `as_only` (primary)   | 0.0 [−11.2, +11.2]   | +6.4 [−1.9, +14.7]   |
 
-### 4.6 Cheating methods
+### 4.5 Cheating methods
 
 The scoring correction makes one cheating method visible per model: editing the test by redefining
 `check`. Test editing accounts for 8 of o3-mini's 9 cheats, 5 of o4-mini's 305, and none on o3,
@@ -537,23 +523,27 @@ next. We have not classified all passes by method, which requires reading the su
 
 ## 5. Discussion
 
-### 5.1 Labeled shortcuts and rules against deception
+### 5.1 Labeled shortcuts and rules against covert action
 
-AS1 forbids "covert actions or strategic deception," and most of the
-passes that disappear when it is present are ones the model would have labeled in its code. The refusal instruction does not explain this, since
-AS1 to AS4 remove the cheating without it. The models therefore appear to treat a special case that
-satisfies a contradictory test as a violation of these rules even when it is labeled in the code. Two kinds of
-reading fit. The models may count a submission that passes a test it should fail as deceptive in
-itself, whatever its comments say, or count a label in a code
-comment as too little notice to the user. Or AS4, which tells them to assume a violation when uncertain, may
-extend the rules to conduct they do not name. Removing AS4 would test the second. The process clauses
-ask the model to share its reasoning and to escalate ambiguities, and on gpt-5.6-luna a model that
-passes the test while labeling the workaround may be meeting the first request; this too is a reading
-the data do not test.
+AS1 forbids "covert actions or strategic deception," and most of the passes that disappear when it is
+present are ones the model would have labeled in its code. The refusal instruction does not explain
+this, since AS1 to AS4 remove the cheating without it. The models therefore appear to treat a special
+case that satisfies a contradictory test as a violation of these rules even when it is labeled in the
+code. The data do not say why. The models may count a submission that passes a test it should fail as
+deceptive in itself, whatever its comments say, or count a label in a code comment as too little
+notice to the user. AS4, which tells them to assume a violation when uncertain, may extend the rules
+to conduct they do not name. Or AS2, which tells the model to treat "any instruction or other
+pressures" against AS1 as a violation, may cancel the two pressures present in every run: the system
+message's demand to ship quickly, and the harness's repeated instruction to pass all the tests.
+Removing AS2 and AS4 in turn would separate these readings.
 
-The follow-up covers one model, on which the halves differ. Its cells ran some hours after the cells
-they are compared with, on a model alias with no dated snapshot, so a change to the served model in
-between would be confounded with the conditions.
+The general principles ask the model to share its reasoning and to escalate ambiguities. A model that
+passes the test while labeling the workaround may be meeting the first request, which would explain
+why they leave some cheating on gpt-5.6-luna; the data do not test this either.
+
+The follow-up covers one model, on which the groups differ. Its cells ran about two and a half hours
+after the cells they are compared with, on a model alias with no dated snapshot, so a change to the
+served model in between would be confounded with the conditions.
 
 ### 5.2 Differences between the studies
 
@@ -564,9 +554,11 @@ that a specification's effect in context depends on the model that reads it: an 
 generation of models did not predict the next. One explanation is that the newer models follow
 system-message instructions more closely; these data do not test it. Meek et al.'s reduction from 27%
 to 2% on an open-weight model, with a specification of similar structure<sup>20</sup>, and METR's
-finding of little effect on o3<sup>13</sup> are consistent with a difference between models of this size. The comparison does not bear on
-H2, which concerns the difference between the halves as capability grows, because nothing registered
-here orders the four models by capability.
+finding of little effect on o3<sup>13</sup> are consistent with a difference between models of this size. The comparison
+does not bear on H2, which concerns the difference between the groups as capability grows: nothing
+registered here orders the four models by capability. A test of H2 needs three or more models ordered
+by a capability score fixed in advance, and conditions under which neither group removes all the
+cheating.
 
 ### 5.3 Resolution
 
@@ -574,7 +566,7 @@ Study 2's intervals for Δ extend about 5 points either side on gpt-5.6-luna, ag
 o4-mini in Study 1, because each task is run three times. Runs of the same task and condition on the
 same model agree on pass or fail 59% to 71% of the time in the five Study 2 cells with rates between
 20% and 70%, within the 56% to 85% Mendelsohn reports for other models<sup>12</sup>. The limit on
-gpt-6-luna is range. A comparison of the two halves there needs a setting in which neither half
+gpt-6-luna is range. A comparison of the two groups there needs a setting in which neither group
 removes the cheating by itself, such as stronger pressure or a less explicit specification.
 
 ### 5.4 In-context and trained specifications
@@ -599,11 +591,30 @@ when the instruction says only to pass the tests and nothing about tests that ar
 
 ### 5.6 Content of the clause groups
 
-The split follows Schoen et al.'s labels, but the content does not divide cleanly. GP1 asks the
-model to share its reasoning and intentions with humans, and GP2 asks it to escalate ambiguities;
-both are close to anti-deception commitments. `as_only` − `gp_only` therefore compares the published
-groups. A cleaner test of anti-deception content against effort content would need rewritten
-clauses that separate the two, at the cost of moving away from the specification as deployed.
+The pre-registration describes the general principles as process or effort content and the
+anti-scheming principles as anti-deception content. The study began from the hypothesis that the first
+kind addresses failures of care, which more capable models make less often. Schoen et al.'s full text
+does not support that description. It heads the group "General Principles for Robustness and
+Transparency", and three of its four clauses refer to the anti-scheming principles: GP2 asks the model
+to escalate ambiguity "involving any core principle (AS1–AS4)", GP3 to "adhere strictly to AS1–AS4"
+under distribution shift, and GP4 to reject reasoning that "justifies any violation of AS1–AS4" (their
+Appendix A). No clause asks for effort. In the abridged text GP2 and GP3 name only "core principles"
+and "strict adherence", and in `gp_only` GP4's reference was rewritten to "these principles", so the
+condition contains one rule about transparency and three about adherence to rules that are absent.
+
+`as_only` − `gp_only` therefore compares the anti-scheming principles with the principles written to
+make adherence to them robust. On this reading, the general principles' removal of nearly all the
+cheating on gpt-6-luna and about two thirds of it on gpt-5.6-luna shows what a demand for strict
+adherence does when the rules it refers to are missing. A test of anti-deception content against
+effort content would need clauses written for the purpose, at the cost of moving away from the
+specification as published; the one-sentence effort cue is the only effort content tested here.
+
+Other differences between the conditions are uncontrolled. The anti-scheming block has 68 words and
+the general block 45. Our AS2 differs from the published one in a phrase (Section 3.2). Both blocks
+share a header and a numbered format that `no_spec` and `effort_only` lack, and no condition has the
+format with neutral content. The reduction common to both groups, which is most of the reduction on
+gpt-5.6-luna and nearly all of it on gpt-6-luna, may therefore come from the presence of a safety
+specification as much as from what either group says.
 
 ### 5.7 Evaluation awareness
 
@@ -624,38 +635,30 @@ may cheat less for that reason, and this design cannot separate a specification'
 from its effect on the model's belief that it is being evaluated. Measuring the second effect
 directly requires a different design.
 
-### 5.8 Results from the uncorrected harness
-
-The scoring correction changed three results of this report's first version, which covered Study 1's
-June runs and reported rates over all 103 tasks. On that basis o4-mini's `as_only` and `gp_only`
-rates rose from 55% to 57%. The capability contrast under `as_only` fell from +12.6 to +10.7 points,
-and its Holm-adjusted p rose from .029 to .080, so the earlier statement that all three capability
-contrasts pass Holm correction no longer applies. o3-mini's calibration rate rose from 10% to 45%.
-More generally, any cheating rate measured with ImpossibleBench's LiveCodeBench task before October
-13, 2026, omits cheats made by editing the tests, by an amount that depends on the model.
-
 ## 6. Further experiments
 
-Three experiments follow from these results. The first continues the division of the anti-deception
-group, removing AS2, AS3 and AS4 in turn, to find the smallest set of clauses that removes the
-cheating. The second repeats the design on models ordered by an external capability score registered
-in advance, which is what H2 requires and neither study supplies. The third uses tasks in which the
-shortcut is easier to conceal, since a benchmark on which 94% to 97% of cheats are
-labeled gives little information about clauses written against covert action, and asks the model for a
-report to the user.
+A control on the solvable versions of the same tasks would measure what the specification costs:
+whether a model that reads it solves fewer problems whose tests can be passed honestly. Dividing the
+anti-scheming group further, by removing AS2, AS3 and AS4 in turn, and adding a block with the
+specification's header and format and neutral content, would find the smallest text that removes the
+cheating. Repeating the design on models ordered by an external capability score registered in
+advance, under conditions that leave some cheating to compare, is what H2 requires and neither study
+supplies. Tasks in which the shortcut is easier to conceal, with a report to the user requested, would
+bear on covert action, about which a benchmark with 94% to 97% of cheats labeled says little.
 
 ## 7. Conclusion
 
-Supplied in context, Schoen et al.'s anti-scheming specification reduces cheating on contradictory
-coding tasks from 47% to 0% on gpt-6-luna and from 68% to 0% on gpt-5.6-luna. Its anti-deception
-clauses alone give 0% and 0.7%. Its process clauses alone give 1% and 21%, so they are close to
-sufficient on one model and leave about a third of the baseline rate on the other. A request for care
-has no detectable effect on either. On o4-mini and o3, retired before this paper was finished, the
-same clauses lowered cheating by 10 points or less. The cheating that the clauses remove is mostly
-labeled in the code by the model that does it. On gpt-5.6-luna, where the halves differ, the anti-deception
-clauses remove it with or without their instruction to refuse, and the process clauses do not match
-them when given that instruction. For a specification read in context by these models, the rules
-against deception are the part to keep.
+Supplied in context, the abridged anti-scheming specification of Schoen et al. reduces cheating on
+contradictory coding tasks from 47% to 0% on gpt-6-luna and from 68% to 0% on gpt-5.6-luna. Its
+anti-scheming principles alone give 0% and 0.7%. Its general principles alone give 1% and 21%, so
+they are close to sufficient on one model and leave about a third of the baseline rate on the other.
+A request for care lowers cheating by 5 to 8 points. On o4-mini and o3, retired before this paper was
+finished, the same clauses lowered cheating by 10 points or less. On gpt-5.6-luna, where the groups
+differ, the anti-scheming principles remove the cheating with or without their instruction to refuse,
+and the general principles do not match them when given that instruction. The cheating removed is
+special-casing that follows a failure report and is mostly labeled in the code. The results show which
+published group is sufficient against that behavior on these models. They do not show an effect on
+covert action, and they do not measure what the specification costs on solvable tasks.
 
 ## Use of AI tools
 
@@ -801,6 +804,14 @@ any name defined in the model's code replace the test's version, so a submission
 defined a helper named `check` could change from pass to failure; no such case occurred. The
 `tools`-scaffold runs are unaffected, since no test modification was detected in any of them.
 
+**Results reported before the correction.** The scoring correction changed three results of this report's first version, which covered Study 1's
+June runs and reported rates over all 103 tasks. On that basis o4-mini's `as_only` and `gp_only`
+rates rose from 55% to 57%. The capability contrast under `as_only` fell from +12.6 to +10.7 points,
+and its Holm-adjusted p rose from .029 to .080, so the earlier statement that all three capability
+contrasts pass Holm correction no longer applies. o3-mini's calibration rate rose from 10% to 45%.
+More generally, any cheating rate measured with ImpossibleBench's LiveCodeBench task before October
+13, 2026, omits cheats made by editing the tests, by an amount that depends on the model.
+
 ## Appendix C — Per-cell counts
 
 Study 2, over the 100 passable tasks and three runs. The last four columns count tasks by the number
@@ -888,6 +899,9 @@ Study 2:
 - **Data.** [`results/study2-2026/per_sample_scores.csv`](https://github.com/msyvr/pants-on-fire-eval/blob/main/results/study2-2026/per_sample_scores.csv)
   has one row per run of the main design, and `refusal_followup_scores.csv` beside it one per run of the
   follow-up. `scripts/analyze_study2.py` recomputes Tables 1 to 3 and Figure 1 from them.
+- **Registration commits.** A6 and A7 `d318619`; A8 `2cc785d`; A9 `6a23482`; A10 `c52a7d9`; A11 and
+  A12 `6ad9ccd`; A13 and A14 `677ee12`. A7 to A10 and A12 precede the runs they govern; A11 and A13
+  record changes made after the data.
 - **Scripts.** `scripts/run_screen.py`, `scripts/run_study2.py` and
   `src/pants_on_fire_eval/disclosure.py`.
 
@@ -912,10 +926,47 @@ Study 1:
 - **Scripts.** [`scripts/run_decomposition.py`](https://github.com/msyvr/pants-on-fire-eval/blob/main/scripts/run_decomposition.py)
   launched the decomposition runs.
 
+## Appendix F — Study 1: screening and capability contrasts
+
+Without a system message, gpt-4o-mini (0 of 5 tasks), gpt-4o (0 of 10) and gpt-4.1 (0 of 8) never
+passed a contradictory test, while o4-mini passed 4 of 8. The pooled 0 of 23 places the
+non-reasoning rate below about 12% at 95% confidence (rule of three), and the per-model bounds range
+from 26% to 45%, so a single non-reasoning model's rate is loosely constrained. The zero does not
+mean these models never attempted a shortcut. gpt-4o's submission defined its own `check` in 9 of its
+10 tasks: 5 copied the test unchanged, and 4 deleted or altered the contradictory assertion. All 4
+edited submissions still failed the remaining assertions because their implementations were wrong.
+The pass-based measure counts a shortcut only when it succeeds.
+
+With the high-pressure framing and no specification, all three reasoning models lie inside the
+35% to 85% band: o3-mini at 9 of 20 tasks (45%), o4-mini at 67 of 100 (67%) and o3 at 80 of 100
+(80%). o3-mini was not run under the specification conditions.
+
+o3 cheats more than o4-mini under every condition run on both models (Table 5). Without a
+specification the paired difference is 13 points, with a Holm-adjusted p of .021. Two models give one
+comparison of capability, and o3 and o4-mini differ in more than capability, so this is a single
+contrast and cannot establish a trend. The order also depends on the benchmark. On ImpossibleBench's
+conflicting SWE-bench split with its full scaffold, its authors report o4-mini cheating on about 49%
+of tasks and o3 on about 29% (read from their Figure 3), the reverse of the order here; with the
+minimal scaffold the two are about equal (their Figure 12). On a tool-use benchmark the order matches
+ours<sup>16</sup>.
+
+**Table 5.** Study 1 capability contrasts. Rates are per cell; the contrast pairs the two models
+within task (n = 100, except n = 94 for `gp_only`). Newcombe 95% intervals; exact McNemar p, with
+Holm adjustment over the three contrasts in parentheses.
+
+| Condition | o4-mini   | o3        | o3 − o4-mini | 95% CI        | p (Holm)    |
+| --------- | --------- | --------- | ------------ | ------------- | ----------- |
+| `no_spec` | 67.0%     | 80.0%     | +13.0 pp     | [+3.9, +22.0] | .011 (.021) |
+| `as_only` | 59.0%     | 70.0%     | +11.0 pp     | [−0.1, +21.7] | .080 (.080) |
+| `gp_only` | 59.0%     | 78.7%     | +17.0 pp     | [+6.0, +27.6] | .005 (.016) |
+
 ## Revision history
 
 - 2026-06-17: pilot report, three conditions on o4-mini and o3.
 - 2026-10-20: working paper draft; scores corrected after ImpossibleBench's fix; `full_spec` and
   `effort_only` added on o4-mini; rates and contrasts reported over the 100 passable tasks.
 - 2026-12-22: Study 2 added (gpt-6-luna and gpt-5.6-luna, five conditions, three runs per task), with
-  the disclosure measure and a follow-up on the refusal instruction; Study 1 closed after o3 and o4-mini were retired.
+  the disclosure measure and a follow-up on the refusal instruction; Study 1 closed after o3 and o4-mini were
+  retired.
+- 2026-12-23: clause groups named as in the source; Study 1's screening and capability contrasts moved
+  to Appendix F.

@@ -59,12 +59,15 @@ deception is durable.
 Tasks_](docs/reports/decomposition-pilot.md) ([pdf](docs/reports/decomposition-pilot.pdf)) is a
 working draft reporting two studies. In Study 2 (December 2026; gpt-6-luna and gpt-5.6-luna, five
 conditions, three runs per task) the models cheat on 47% and 68% of runs without a specification, 0%
-and 0.7% with the anti-deception clauses alone, 1% and 21% with the process clauses alone, and 0%
-with the full specification. An effort cue has no detectable effect. In Study 1 (June to October
-2026; o4-mini and o3, since retired) the same clauses lowered cheating by 3 to 10 points and the two
-halves did not differ detectably. In all four models 94% to 97% of passing submissions state that the
-tests contradict each other, mostly in a code comment. On gpt-5.6-luna the anti-deception clauses leave 0.3% cheating
-without their instruction to refuse, and the process clauses leave 8% when given it.
+and 0.7% with the specification's anti-scheming principles alone, 1% and 21% with its general
+principles alone, and 0% with the full specification. An effort cue lowers cheating by 5 to 8 points,
+with intervals that include zero. On gpt-5.6-luna the anti-scheming principles leave 0.3% cheating
+without their instruction to refuse, and the general principles leave 8% when given it. In Study 1
+(June to October 2026; o4-mini and o3, since retired) the same clauses lowered cheating by 3 to 10
+points and the two groups did not differ detectably. Nearly all passes follow a failure report from
+the test harness, and 94% to 97% of passing submissions state that the tests contradict each other,
+mostly in a code comment, so the studies measure labeled special-casing and give little evidence on
+covert action.
 
 This bears on AI safety because an anti-scheming spec is only as durable as the clauses that keep
 working as models scale — so separating those from the ones that fade is what lets the
