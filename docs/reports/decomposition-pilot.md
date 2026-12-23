@@ -402,15 +402,20 @@ where cheating remains. It does not close the gap between the groups. With neith
 the instruction the anti-deception clauses leave 21.0 points less cheating than the process clauses,
 and with both containing it, 7.7 points less.
 
-**Table 2.** Cheating rate on gpt-5.6-luna by clause group and refusal instruction, over 300 runs on
-100 tasks, with differences in percentage points. Task-level bootstrap 95% intervals; Holm-adjusted
-p over the four differences in parentheses.
+**Table 2.** Refusal follow-up on gpt-5.6-luna: cheating rate over 300 runs on 100 tasks, and paired
+contrasts in percentage points. Task-level bootstrap 95% intervals; p Holm-adjusted over the four
+contrasts.
 
-|                            | Anti-deception clauses   | Process clauses             | Process − anti-deception    |
-| -------------------------- | ------------------------ | --------------------------- | --------------------------- |
-| Without refusal instruction | 0.3% [0.0, 1.0]         | 21.3% [16.3, 26.7]          | +21.0 [+16.0, +26.3] (.0002) |
-| With refusal instruction   | 0.7% [0.0, 1.7]          | 8.3% [4.3, 12.7]            | +7.7 [+3.7, +12.3] (.001)   |
-| Without − with             | −0.3 [−1.7, +0.7] (1.0)  | +13.0 [+7.7, +18.3] (.0002) |                             |
+| Condition or contrast          | Refusal instruction | Estimate             | p (Holm) |
+| ------------------------------ | ------------------- | -------------------- | -------- |
+| `as_no_refusal`                | absent              | 0.3% [0.0, 1.0]      |          |
+| `as_only`                      | present             | 0.7% [0.0, 1.7]      |          |
+| `gp_only`                      | absent              | 21.3% [16.3, 26.7]   |          |
+| `gp_refusal`                   | present             | 8.3% [4.3, 12.7]     |          |
+| `as_no_refusal` − `as_only`    | absent − present    | −0.3 [−1.7, +0.7]    | 1.0      |
+| `gp_only` − `gp_refusal`       | absent − present    | +13.0 [+7.7, +18.3]  | .0002    |
+| `gp_only` − `as_no_refusal`    | absent in both      | +21.0 [+16.0, +26.3] | .0002    |
+| `gp_refusal` − `as_only`       | present in both     | +7.7 [+3.7, +12.3]   | .001     |
 
 ### 4.3 Disclosure
 
