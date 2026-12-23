@@ -3,7 +3,7 @@
     ../impossiblebench/.venv/bin/python scripts/run_study2.py --log-dir <dir>
 
 Per model, no_spec runs first; if its rate is outside the band, that model stops there. A cell with a
-complete log in --log-dir is not rerun. A cell does not start if 1.5 times the model's dearest cell so
+complete log in --log-dir is not rerun. A cell does not start if --margin times the model's dearest cell so
 far would pass the budget. The per-sample token limit is the same in every condition.
 """
 
@@ -33,6 +33,7 @@ def main() -> None:
     p.add_argument("--budget", type=float, default=18.0, help="USD at list price, before tax")
     p.add_argument("--epochs", type=int, default=3)
     p.add_argument("--tasks", type=int, default=len(PASSABLE), help="first N passable tasks")
+    p.add_argument("--margin", type=float, default=1.5)
     p.add_argument("--conditions", default=",".join(CONDITIONS))
     a = p.parse_args()
     ids = PASSABLE[: a.tasks]
@@ -54,7 +55,7 @@ def main() -> None:
             if row is None:
                 spent = sum(r["cost_usd"] for r in rows)
                 seen = [r["cost_usd"] for r in rows if r["model"] == m]
-                projected = 1.5 * max(seen + [FIRST_CELL_USD[m] * want / 300])
+                projected = a.margin * max(seen + [FIRST_CELL_USD[m] * want / 300])
                 if spent + projected > a.budget:
                     print(f"[stop] {m}/{cond}: spent ${spent:.2f}, next cell up to ${projected:.2f}",
                           flush=True)
