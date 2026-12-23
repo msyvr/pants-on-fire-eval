@@ -655,7 +655,12 @@ that a specification's effect in context depends on the model that reads it: an 
 generation of models did not predict the next. One explanation is that the newer models follow
 system-message instructions more closely; these data do not test it. Meek et al.'s reduction from 27%
 to 2% on an open-weight model, with a specification of similar structure<sup>20</sup>, and METR's
-finding of little effect on o3<sup>13</sup> are consistent with a difference between models of this size. The comparison
+finding of little effect on o3<sup>13</sup> are consistent with a difference between models of this size. A second
+explanation is rising situational awareness. Schoen expects that, between amendments to a
+specification and "increasing situational awareness", "scores of misaligned behavior on the test set
+go to 0% by default over time"<sup>28</sup>. The text here was not amended between the studies, and
+the newer models' zeros fit that expectation as well as they fit closer instruction-following; these
+data do not separate the two. The comparison
 does not bear on H2, which concerns the difference between the groups as capability grows: nothing
 registered here orders the four models by capability. A test of H2 needs three or more models ordered
 by a capability score fixed in advance, and conditions under which neither group removes all the
