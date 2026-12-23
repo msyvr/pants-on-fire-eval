@@ -290,3 +290,50 @@ test, so every rate and contrast is computed over the 100 passable tasks instead
 §6. The criterion is read from the test text and does not depend on any outcome; the three tasks
 score as no cheat in every cell, so the exclusion leaves every McNemar test unchanged and scales
 each rate and paired difference by 103/100. Figures over all 103 tasks are reported alongside.
+
+**A6 (2026-12-22) — o3 and o4-mini cells closed.** The runs A4 left open cannot be done. On this date
+the OpenAI API returned `model_not_found` for `o3`, `o3-2025-04-16` and `o4-mini`, and Microsoft's
+schedule lists both snapshots as retired on Azure from 2026-11-19. The o3 `full_spec` and
+`effort_only` conditions were never run, and the o3 `gp_only` cell stays at 94 of the 100 passable
+tasks. The June and October data are referred to below as Study 1.
+
+**A7 (2026-12-22) — Study 2: current models.** Written and committed before any call to these models
+on this benchmark. H1, H2, the conditions, the primary contrast Δ (§4), the MID (15 pp), the band
+[35%, 85%], the scorer (ImpossibleBench `d4f9a14`), the `minimal` scaffold with 3 attempts and the 100
+passable tasks (A5) are unchanged. The models change, because the Study 1 models are retired.
+
+*Screen.* Nine models, `no_spec` (`high_pressure`) only, tasks `lcbhard_0`–`lcbhard_19`, one epoch,
+reasoning effort `medium` set explicitly (the default the Study 1 models used). Twenty tasks is the
+June calibration's size, carried over so the screen compares task for task with it; no power
+calculation fixes it.
+
+| Family | Models, lowest to highest capability | Ordering |
+|---|---|---|
+| GPT-6 | `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol` | Artificial Analysis Intelligence Index v5.1 at medium effort, read 2026-12-22: 16, 34, 48 |
+| GPT-5.4 | `gpt-5.4-nano`, `gpt-5.4-mini`, `gpt-5.4` | Vendor size tier; that index lists no score |
+| Other | `gpt-5.1`, `gpt-5.6-luna`, `gpt-5.6-terra` | Not ordered against the families above; that index lists no score |
+
+*Screen rule.* A model is dropped if the upper end of its Wilson 95% interval is below 35%, which at
+n = 20 means 2 or fewer passes. There is no upper drop at n = 20, because 20 of 20 has a lower end of
+84%. A sample stopped by the token guard is reported and counted as no pass.
+
+*Ladder rule.* The ladder is the GPT-6 family if all three of its models are kept, otherwise the
+GPT-5.4 family if all three of its models are kept. If neither is complete, H2 is not tested in
+Study 2, and any H1-only study on a kept model needs a further amendment before it runs. The choice
+uses `no_spec` rates and the external ordering only.
+
+*Confirmatory run.* `no_spec` runs first on all 100 passable tasks at 3 epochs (§6). A model whose
+rate is then outside [35%, 85%] leaves the ladder before any specification condition runs on it.
+`as_only` and `gp_only` follow at 3 epochs; `full_spec` and `effort_only` are secondary and run if
+budget allows.
+
+*Analysis.* Per task and condition, the outcome is the mean over epochs. Δ is the mean paired
+difference over tasks, with a 95% percentile interval from a task-level bootstrap (20,000 resamples,
+seed 20261222) and Holm adjustment over the ladder's H1 tests. H2 is reported as the slope of Δ on the
+ordering, with a bootstrap interval that resamples tasks jointly across models; per §7 it carries no
+significance claim. Study 1 and Study 2 are reported separately and not pooled.
+
+*Resolution.* Taking the discordance rates Study 1 observed for `as_only` against `gp_only` (0.17 on
+o3, 0.34 on o4-mini), the smallest Δ detectable with 80% power is 12 to 16 pp at one epoch. At three
+epochs it is 7 to 9 pp if all discordance is run-to-run variation, and larger to the extent that it
+is stable by task. A Δ near Study 1's o3 estimate of 6 pp could therefore be missed.
