@@ -798,11 +798,14 @@ results do not show an effect on covert action.
 
 This work is supported by a grant from [BlueDot Impact](https://bluedot.org).
 
-## Use of AI tools
+## Author contribution and use of AI tools
 
-Claude (Anthropic), used through Claude Code, wrote experiment and analysis code, ran the
-experiments, labeled the disclosure validation sample, searched the literature and drafted text. The
-author directed the study, reviewed the results and takes responsibility for the content.
+The idea for the study is the author's: to divide the specification into its two groups of clauses,
+on the hypothesis that the general principles would lose their effect as model capability grows. The
+author directed the study, made its design decisions, reviewed the results and takes responsibility
+for the content. Claude (Anthropic), used through Claude Code, helped shape the design, wrote the
+experiment and analysis code, ran the experiments, labeled the
+disclosure validation sample, searched the literature and drafted the text.
 
 ---
 
