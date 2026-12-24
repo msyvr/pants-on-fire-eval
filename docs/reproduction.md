@@ -15,7 +15,7 @@ uv run python -m pants_on_fire_eval.decomposition \
 ```
 
 The first command prints every Study 2 rate, interval and contrast in the paper (Tables 1 to 5). The
-second draws the paper's six figures; without `--out` it writes them to `docs/reports/figures/`. Its
+second draws the paper's eight figures; without `--out` it writes them to `docs/reports/figures/`. Its
 Study 2 values come from the first script with the same seed, so the plotted intervals equal the
 tables'. The third prints the Study 1 tables and draws that study's working figures; it excludes the
 three unpassable tasks unless given `--include-unpassable`.

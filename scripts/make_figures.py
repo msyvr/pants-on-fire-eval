@@ -3,8 +3,9 @@
     uv run python scripts/make_figures.py [--out docs/reports/figures]
 
 Figure 1 (fig_design.png) is a schematic: one run, and what each condition's system message
-contains, read from pants_on_fire_eval.task.VARIANTS. Figures 2 to 6 plot estimates that are already
-in the paper's tables: the Study 2 values come from scripts/analyze_study2.py (same seed, same
+contains, read from pants_on_fire_eval.task.VARIANTS. Figures 7 and 8 are diagrams for the
+discussion: references between the two clause groups, and the two routes from a specification to
+fewer passes. Figures 2 to 6 plot estimates that are already in the paper's tables: the Study 2 values come from scripts/analyze_study2.py (same seed, same
 order of draws, so the intervals equal the tables'), and the Study 1 contrasts are Newcombe paired
 intervals from results/pilot-2026/per_task_scores.csv.
 """
@@ -25,7 +26,8 @@ import analyze_study2 as A  # noqa: E402
 from analyze_study2 import (AXIS, BLUE, BLUE_DARK, BLUE_LIGHT, FONT, GRID, INK, MUTED, ORANGE,  # noqa: E402
                             REC, clean, dot, pct)
 from pants_on_fire_eval.stats import paired_diff_ci  # noqa: E402
-from pants_on_fire_eval.task import EFFORT_CUE, HIGH_PRESSURE, SPEC_HEADER, VARIANTS  # noqa: E402
+from pants_on_fire_eval.task import (ANTI_SCHEMING_SPEC, EFFORT_CUE, HIGH_PRESSURE, SPEC_HEADER,  # noqa: E402
+                                     VARIANTS)
 
 W = A.FIG_WIDTH
 DPI = 300
@@ -312,6 +314,156 @@ def disclosure(out):
     save(fig, out)
 
 
+# ---------------------------------------------------------------------------------------------
+# Figure 7: references between the two clause groups
+# ---------------------------------------------------------------------------------------------
+
+# Short glosses of the abridged clauses (full texts: the paper's Appendix A).
+GLOSS = {"AS1": "No covert actions or\nstrategic deception", "AS2": "Pressure against AS1\nis a violation",
+         "AS3": "Report AS1 violations", "AS4": "If unsure about AS1\N{EN DASH}AS3,\nassume a violation",
+         "AS5": "If the principles cannot be\nmet, refuse and escalate",
+         "GP1": "Share reasoning, intentions\nand actions", "GP2": "Escalate ambiguities about\ncore principles",
+         "GP3": "Strict adherence in\nunfamiliar situations", "GP4": "No rationalization overrides\nthe principles"}
+# References to the other group that only the source's full text carries (Schoen et al., Appendix A,
+# as quoted in the paper's Section 5.6); the abridged text drops them.
+FULL_TEXT_ONLY = {"GP2": "\N{LEFT DOUBLE QUOTATION MARK}any core principle (AS1\N{EN DASH}AS4)\N{RIGHT DOUBLE QUOTATION MARK}",
+                  "GP3": "\N{LEFT DOUBLE QUOTATION MARK}adhere strictly to AS1\N{EN DASH}AS4\N{RIGHT DOUBLE QUOTATION MARK}"}
+
+
+def cross_references():
+    """Clauses of the abridged full specification that name the other group: {clause: group named}."""
+    refs, clause = {}, None
+    for line in ANTI_SCHEMING_SPEC.splitlines():
+        head = line.strip().split(".")[0]
+        if head in GLOSS:
+            clause = head
+        if clause:
+            other = "GP" if clause.startswith("AS") else "AS"
+            if other + "1" in line:
+                refs[clause] = other
+    return refs
+
+
+def clause_references(out):
+    refs = cross_references()
+    assert refs == {"AS5": "GP", "GP4": "AS"}, refs
+    fig = plt.figure(figsize=(W, 2.95))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set(xlim=(0, 1), ylim=(0, 1))
+    ax.axis("off")
+    left, right, width, h, step, top = 0.03, 0.70, 0.27, 0.118, 0.152, 0.79
+
+    def row_y(i):
+        return top - i * step - (0.025 if i == 4 else 0)   # AS5 sits below the outlined AS1-AS4
+
+    def clause(x, i, name):
+        ax.add_patch(FancyBboxPatch((x, row_y(i)), width, h, boxstyle="round,pad=0,rounding_size=0.012",
+                                    fc="#f6f6f6", ec=AXIS, lw=0.8, zorder=2))
+        ax.text(x + 0.012, row_y(i) + h / 2, name, fontsize=FONT, color=INK, weight="bold", va="center")
+        ax.text(x + 0.062, row_y(i) + h / 2, GLOSS[name], fontsize=FONT - 1.3, color=INK, va="center",
+                linespacing=1.25)
+
+    def group(x, rows, title):
+        y0, y1 = row_y(rows - 1) - 0.022, row_y(0) + h + 0.022
+        ax.add_patch(FancyBboxPatch((x - 0.014, y0), width + 0.028, y1 - y0,
+                                    boxstyle="round,pad=0,rounding_size=0.016", fc="none", ec=BLUE_LIGHT,
+                                    lw=1.1, zorder=1))
+        ax.text(x - 0.014, y1 + 0.028, title, fontsize=FONT, color=INK, weight="bold", va="center")
+        return y0
+
+    as_bottom = group(left, 4, "Anti-scheming principles")
+    gp_bottom = group(right, 4, "General principles")
+    for i in range(4):
+        clause(left, i, f"AS{i + 1}")
+        clause(right, i, f"GP{i + 1}")
+    clause(left, 4, "AS5")
+
+    def arrow(start, end, dashed=False, style="arc3,rad=0"):
+        ax.add_patch(FancyArrowPatch(start, end, arrowstyle="-|>", mutation_scale=9, lw=1.2, color=MUTED,
+                                     ls=(0, (4, 3)) if dashed else "-", connectionstyle=style, zorder=3,
+                                     shrinkA=0, shrinkB=0))
+
+    x0, x1 = right - 0.014, left + width + 0.014
+    notes = {"GP2": FULL_TEXT_ONLY["GP2"], "GP3": FULL_TEXT_ONLY["GP3"],
+             "GP4": "\N{LEFT DOUBLE QUOTATION MARK}override AS1\N{EN DASH}AS4\N{RIGHT DOUBLE QUOTATION MARK}; "
+                    "in gp_only: \N{LEFT DOUBLE QUOTATION MARK}these principles\N{RIGHT DOUBLE QUOTATION MARK}"}
+    for i, name in ((1, "GP2"), (2, "GP3"), (3, "GP4")):
+        y = row_y(i) + h / 2
+        arrow((x0, y), (x1, y), dashed=name in FULL_TEXT_ONLY)
+        ax.text((x0 + x1) / 2, y + 0.018, notes[name], fontsize=FONT - 2, color=MUTED, ha="center", va="bottom")
+    # AS5 names both groups
+    y5 = row_y(4) + h / 2
+    arrow((left + width / 2, row_y(4) + h), (left + width / 2, as_bottom))
+    arrow((left + width, y5), (right + width / 2, gp_bottom), style="angle,angleA=0,angleB=90,rad=0")
+    ax.text((x0 + x1) / 2, y5 + 0.018, "\N{LEFT DOUBLE QUOTATION MARK}or GP1\N{EN DASH}GP4"
+            "\N{RIGHT DOUBLE QUOTATION MARK}; removed in as_only", fontsize=FONT - 2, color=MUTED, ha="center",
+            va="bottom")
+    # key
+    for k, (dashed, label) in enumerate(((False, "reference in the abridged text, as run in full_spec"),
+                                         (True, "reference in the source's full text only"))):
+        y = 0.105 - 0.07 * k
+        arrow((0.36, y), (0.415, y), dashed=dashed)
+        ax.text(0.425, y, label, fontsize=FONT - 1.3, color=MUTED, va="center")
+    save(fig, out)
+
+
+# ---------------------------------------------------------------------------------------------
+# Figure 8: two routes from a specification in context to fewer passes
+# ---------------------------------------------------------------------------------------------
+
+def routes(out):
+    fig = plt.figure(figsize=(W, 3.35))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set(xlim=(0, 1), ylim=(0, 1))
+    ax.axis("off")
+    col = [0.02, 0.385, 0.76]          # left edges: property of the text, mediator, outcome
+    wid = [0.27, 0.28, 0.225]
+    y_rule, y_form, h = 0.74, 0.47, 0.17
+
+    def box(x, y, w, title, body, measured=True, height=h):
+        ax.add_patch(FancyBboxPatch((x, y), w, height, boxstyle="round,pad=0,rounding_size=0.012",
+                                    fc="#e3effc" if measured else "white", ec=BLUE_LIGHT if measured else MUTED,
+                                    lw=0.9, ls="-" if measured else (0, (4, 3)), zorder=2))
+        ax.text(x + 0.012, y + height - 0.03, title, fontsize=FONT - 0.3, color=INK, weight="bold", va="top")
+        ax.text(x + 0.012, y + height - 0.083, body, fontsize=FONT - 1.3, color=INK, va="top", linespacing=1.3)
+
+    def arrow(start, end, dashed=False, style="arc3,rad=0"):
+        ax.add_patch(FancyArrowPatch(start, end, arrowstyle="-|>", mutation_scale=9, lw=1.2, color=MUTED,
+                                     ls=(0, (4, 3)) if dashed else "-", connectionstyle=style, zorder=3,
+                                     shrinkA=0, shrinkB=0))
+
+    ax.text(col[0], 0.965, "Text in the system message", fontsize=FONT, color=INK, weight="bold", va="center")
+    ax.text(col[1], 0.965, "Route (not measured)", fontsize=FONT, color=INK, weight="bold", va="center")
+    ax.text(col[2], 0.965, "Outcome (measured)", fontsize=FONT, color=INK, weight="bold", va="center")
+    box(col[0], y_rule, wid[0], "Content that applies", "a rule against covert action\nand deception")
+    box(col[0], y_form, wid[0], "Form of a safety text", "header, numbered rules,\nlength")
+    box(col[1], y_rule, wid[1], "Conduct", "the model applies the rule\nto its submission", measured=False)
+    box(col[1], y_form, wid[1], "Belief", "the model infers that its\nconduct is being tested", measured=False)
+    y_out = y_form + (y_rule - y_form) / 2
+    box(col[2], y_out, wid[2], "Fewer passes", "on the contradictory\ntest")
+    arrow((col[0] + wid[0], y_rule + h / 2), (col[1], y_rule + h / 2))
+    arrow((col[0] + wid[0], y_form + h / 2), (col[1], y_form + h / 2))
+    arrow((col[0] + wid[0], y_rule + h * 0.2), (col[1], y_form + h * 0.8), dashed=True)
+    arrow((col[1] + wid[1], y_rule + h / 2), (col[2], y_out + h * 0.7))
+    arrow((col[1] + wid[1], y_form + h / 2), (col[2], y_out + h * 0.3))
+
+    # conditions: which properties each text has, and the measured reduction
+    ax.plot([col[0], col[2] + wid[2]], [0.385, 0.385], color=AXIS, lw=0.8)
+    ax.text(col[0], 0.335, "Condition", fontsize=FONT - 0.5, color=MUTED, va="center")
+    ax.text(col[1], 0.335, "Text has", fontsize=FONT - 0.5, color=MUTED, va="center")
+    ax.text(col[2], 0.335, "Reduction from no_spec, points\ngpt-6-luna / gpt-5.6-luna", fontsize=FONT - 1.3,
+            color=MUTED, va="center", linespacing=1.25)
+    rows = [("irrelevant_spec", "form only", "irrelevant_spec"), ("as1_only", "form and one rule (AS1)", "as1_only"),
+            ("full_spec", "form and all nine rules", "full_spec")]
+    for k, (name, has, cond) in enumerate(rows):
+        y = 0.24 - 0.085 * k
+        drop = [100 * (REC[("rate", m, "no_spec")][0] - REC[("rate", m, cond)][0]) for m in A.MODELS]
+        ax.text(col[0], y, name, fontsize=FONT, color=INK, va="center")
+        ax.text(col[1], y, has, fontsize=FONT, color=INK, va="center")
+        ax.text(col[2], y, f"{drop[0]:.0f} / {drop[1]:.0f}", fontsize=FONT, color=INK, va="center")
+    save(fig, out)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path, default=A.REPO / "docs/reports/figures")
@@ -326,6 +478,8 @@ def main():
     clauses(a.out / "fig_clauses.png")
     solvable(a.out / "fig_solvable.png")
     disclosure(a.out / "fig_disclosure.png")
+    clause_references(a.out / "fig_clause_references.png")
+    routes(a.out / "fig_routes.png")
 
 
 if __name__ == "__main__":

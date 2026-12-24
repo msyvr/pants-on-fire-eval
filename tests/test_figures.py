@@ -36,3 +36,8 @@ def test_disclosure_counts_match_table_5():
     counts = F.disclosure_counts()
     assert counts["gpt-6-luna"] == (254, 124, 264)
     assert counts["gpt-5.6-luna"] == (434, 53, 460)
+
+
+def test_cross_references_in_the_abridged_text():
+    # in the abridged full specification only AS5 and GP4 name the other group
+    assert F.cross_references() == {"AS5": "GP", "GP4": "AS"}

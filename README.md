@@ -94,7 +94,7 @@ Every table and figure can be recomputed from the released data, with no API cal
 ```bash
 uv sync
 uv run python scripts/analyze_study2.py                  # Study 2 tables
-uv run python scripts/make_figures.py --out figures-out  # the paper's six figures
+uv run python scripts/make_figures.py --out figures-out  # the paper's eight figures
 uv run python -m pants_on_fire_eval.decomposition \
   --scores-csv results/pilot-2026/per_task_scores.csv --out study1-out   # Study 1 tables
 ```

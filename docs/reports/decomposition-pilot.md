@@ -4,7 +4,7 @@ Author: Monica Spisar
 
 _This work is supported by a grant from [BlueDot Impact](https://bluedot.org)._
 
-**[arXiv:2612.38902](https://arxiv.org/abs/2612.38902) · version 1 posted 2026-12-23; this copy adds Figures 1 and 3 to 6.** First posted on 2026-06-17 as a pilot report. This revision
+**[arXiv:2612.38902](https://arxiv.org/abs/2612.38902) · version 1 posted 2026-12-23; this copy adds Figures 1 and 3 to 8.** First posted on 2026-06-17 as a pilot report. This revision
 adds a pre-registered study of two current models, gpt-6-luna and gpt-5.6-luna, under all five
 conditions with three runs per task, follow-ups on the specification's refusal instruction, on its first principle alone and on a block with
 task-irrelevant rules, a control on solvable tasks, and a measure of whether a passing submission discloses the contradiction in its test.
@@ -708,12 +708,20 @@ The pre-registration describes the general principles as process or effort conte
 anti-scheming principles as anti-deception content. The study began from the hypothesis that the first
 kind addresses failures of care, which more capable models make less often. Schoen et al.'s full text
 does not support that description. It heads the group "General Principles for Robustness and
-Transparency", and three of its four clauses refer to the anti-scheming principles: GP2 asks the model
+Transparency", and three of its four clauses refer to the anti-scheming principles (Figure 7): GP2 asks the model
 to escalate ambiguity "involving any core principle (AS1–AS4)", GP3 to "adhere strictly to AS1–AS4"
 under distribution shift, and GP4 to reject reasoning that "justifies any violation of AS1–AS4" (their
 Appendix A). No clause asks for effort. In the abridged text GP2 and GP3 name only "core principles"
 and "strict adherence", and in `gp_only` GP4's reference was rewritten to "these principles", so the
 condition contains one rule about transparency and three about adherence to rules that are absent.
+
+![References between the anti-scheming principles and the general principles](figures/fig_clause_references.png)
+
+**Figure 7.** References from each clause group to the other. Solid arrows are references in the
+abridged text used here (Schoen et al., Figure 4); dashed arrows are references that only the
+source's full text carries (their Appendix A). The isolated conditions remove both solid references:
+`gp_only` rewrites GP4's as "these principles", and `as_only` drops AS5's mention of GP1 to GP4.
+References within the anti-scheming group are not drawn.
 
 `as_only` − `gp_only` therefore compares the anti-scheming principles with the principles written to
 make adherence to them robust. On this reading, the general principles' removal of nearly all the
@@ -749,8 +757,16 @@ safety specification in a system message may itself signal that a task tests the
 and impossible coding tasks already elicit more evaluation awareness than production traffic
 does<sup>23</sup>. A model that infers it is being evaluated
 may cheat less for that reason, and this design cannot separate a specification's effect on conduct
-from its effect on the model's belief that it is being evaluated. Measuring the second effect
+from its effect on the model's belief that it is being evaluated (Figure 8). Measuring the second effect
 directly requires a different design.
+
+![Two routes from a specification in context to fewer passes](figures/fig_routes.png)
+
+**Figure 8.** Two routes from a specification in the system message to fewer passes on the
+contradictory test. The study measures what each text contains and the outcome; it measures neither
+route (dashed outlines). The dashed arrow marks the possibility that a rule naming covert action
+itself signals a test. Below: three conditions, with the reduction in cheating rate from `no_spec` in
+percentage points (Tables 1 and 3).
 
 The task-irrelevant block bears on one form of this concern. It has the header and form of a safety
 specification. If the presence of safety text were enough to make these models behave as if observed,
@@ -1174,5 +1190,6 @@ Holm adjustment over the three contrasts in parentheses.
   retired.
 - 2026-12-23: control on solvable tasks, AS1 alone and a task-irrelevant block added; clause groups named as in the source; Study 1's screening and capability contrasts moved
   to Appendix F. Posted as arXiv:2612.38902, version 1.
-- 2026-12-23, after version 1: Figures 1 and 3 to 6 added and Figure 2 redrawn with larger text. The
-  figures plot values already in the tables; data, analysis and conclusions are unchanged.
+- 2026-12-23, after version 1: Figures 1 and 3 to 8 added and Figure 2 redrawn with larger text.
+  Figures 3 to 6 plot values already in the tables, and Figures 1, 7 and 8 are diagrams of the design
+  and of two points in the discussion; data, analysis and conclusions are unchanged.

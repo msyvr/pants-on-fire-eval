@@ -32,8 +32,6 @@ fields = open(meta).read().split("---\n")[1]
 
 body = re.sub(r"<sup>(.*?)</sup>", r"`\\textsuperscript{\1}`{=latex}", body)
 body = re.sub(r"(?m)^---[ \t]*$", "", body)
-body = re.sub(r"(?m)^!\[[^\]]*\]\((figures/[^)]+)\)[ \t]*$",
-              r"`\\begin{center}\\includegraphics[width=\\linewidth]{\1}\\end{center}`{=latex}", body)
 # \noindent must open the paragraph of the reference list itself: followed by a blank line it ends an
 # empty paragraph, and the list then takes a normal indent.
 body = re.sub(r"(?m)^## References[ \t]*\n+", "## References\n\n`\\\\noindent`{=latex}", body)
@@ -45,9 +43,20 @@ for k, par in enumerate(paragraphs):
         if k + 1 < len(paragraphs) and paragraphs[k + 1].lstrip().startswith("|"):
             rows = len(paragraphs[k + 1].strip().splitlines()) - 1
         need = math.ceil(len(" ".join(par.split())) / 95) + rows + 3   # caption lines + rows + rules
-        paragraphs[k] = "`\\needspace{%d\\baselineskip}\\medskip\\noindent`{=latex}" % need + par
-    elif re.match(r"\*\*Figure \d+\.\*\*", par):
-        paragraphs[k] = "`\\noindent`{=latex}" + par
+        # \Needspace measures the space left on the page. \needspace instead adds stretch at a
+        # favored breakpoint, which sent a table to the next page whenever a figure followed it.
+        paragraphs[k] = "`\\Needspace*{%d\\baselineskip}\\medskip\\noindent`{=latex}" % need + par
+    elif re.match(r"!\[[^\]]*\]\((figures/[^)]+)\)[ \t]*$", par):
+        # A figure and its caption go in a float, so the text continues to the foot of the page
+        # when the figure does not fit there.
+        path = re.match(r"!\[[^\]]*\]\((figures/[^)]+)\)", par).group(1)
+        image = "\\includegraphics[width=\\linewidth]{%s}" % path
+        if k + 1 < len(paragraphs) and re.match(r"\*\*Figure \d+\.\*\*", paragraphs[k + 1]):
+            paragraphs[k] = "`\\begin{figure}[!htbp]{\\centering%s\\par}\\vspace{2pt}`{=latex}" % image
+            paragraphs[k + 1] = ("`\\noindent`{=latex}" + paragraphs[k + 1]
+                                 + "\n\n`\\end{figure}`{=latex}")
+        else:
+            paragraphs[k] = "`\\begin{center}%s\\end{center}`{=latex}" % image
 body = "\n\n".join(paragraphs)
 
 with open(out, "w") as f:
@@ -67,7 +76,20 @@ def breakable(m):
     if "/" in inner or re.search(r"\.(py|csv|md|json|sh)$", inner):
         inner = inner.replace("/", "/\\allowbreak{}").replace("\\_", "\\_\\allowbreak{}")
     return "\\texttt{" + inner + "}"
-open(path, "w").write(re.sub(r"\\texttt\{((?:[^{}]|\{[^{}]*\})*)\}", breakable, tex))
+tex = re.sub(r"\\texttt\{((?:[^{}]|\{[^{}]*\})*)\}", breakable, tex)
+# Tables: pandoc writes longtable, whose output routine miscounts the page when a float shares it.
+# Every table here fits on one page, so set each as an ordinary centered tabular.
+table = re.compile(r"\{\\def\\LTcaptype\{none\} % do not increment counter\n"
+                   r"\\begin\{longtable\}\[\]\{(?P<spec>.*?)\}\n\\toprule\\noalign\{\}\n(?P<head>.*?)"
+                   r"\\midrule\\noalign\{\}\n\\endhead\n\\bottomrule\\noalign\{\}\n\\endlastfoot\n"
+                   r"(?P<rows>.*?)\\end\{longtable\}\n\}", re.S)
+tex, n = table.subn(lambda m: ("\\vspace{4pt}{\\centering\\small\n\\begin{tabular}{%s}\n\\toprule\n%s\\midrule\n%s"
+                                "\\bottomrule\n\\end{tabular}\\par}\\vspace{10pt}")
+                    % (m.group("spec"), m.group("head"), m.group("rows")), tex)
+if "longtable}" in tex.split("\\begin{document}", 1)[1]:
+    sys.exit("error: a table was not converted from longtable")
+print(f"{n} tables set as tabular", file=sys.stderr)
+open(path, "w").write(tex)
 PY
 for f in $(grep -o 'figures/[A-Za-z0-9_.-]*' "$BUILD/main.tex" | sort -u); do cp "$f" "$BUILD/$f"; done
 
