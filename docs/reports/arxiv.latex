@@ -20,6 +20,9 @@
 \newunicodechar{Δ}{\ensuremath{\Delta}}
 \newunicodechar{≤}{\ensuremath{\leq}}
 \newunicodechar{½}{\textonehalf}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\definecolor{codelink}{HTML}{1757AC}
 \usepackage[hidelinks]{hyperref}
 \urlstyle{rm}
 \def\UrlFont{\rm}
@@ -40,6 +43,15 @@
 
 \maketitle
 
+$if(code)$
+% link to the repository under the title block
+\vspace{-0.6em}
+\begin{center}
+\large\faGithub\hspace{0.4em}{\color{codelink}$code$}
+\end{center}
+\vspace{0.4em}
+
+$endif$
 $if(abstract)$
 \begin{abstract}
 $abstract$
