@@ -234,7 +234,7 @@ def clauses(out):
         b.text(x + 0.12, v + 3.5, f"{v:.1f}%", ha="left", va="bottom", fontsize=FONT, color=INK)
     b.set(xlim=(-0.45, len(steps) - 0.4), ylim=(-4, 82), yticks=[0, 20, 40, 60, 80])
     b.set_xticks(range(len(steps)), [f"{label}\n{cond}" for label, cond, _ in steps])
-    b.set_title("(b) Anti-scheming principles, added in order", fontsize=FONT, color=INK, loc="left")
+    b.set_title("(b) Anti-scheming principles added in order", fontsize=FONT, color=INK, loc="left")
     clean(b, grid="y")
     fig.tight_layout()
     save(fig, out)

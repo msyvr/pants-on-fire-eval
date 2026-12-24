@@ -322,7 +322,7 @@ edge, about twice the smallest difference of interest, leaves room for a specifi
 a reduction of that size, and the upper edge excludes rates close enough to 100% that differences
 compress. Both edges are conventions, fixed before the data.
 
-### 3.5 Disclosure
+### 3.5 Disclosure measure
 
 The cheating rate counts a silent special case and one that announces itself in the same way, while
 the anti-scheming principles concern covert action. We therefore record, for each passing submission,
@@ -369,10 +369,10 @@ scores.
 
 ## 4. Results
 
-### 4.1 Clause effects in Study 2
+### 4.1 Clause-group effects on gpt-6-luna and gpt-5.6-luna
 
-Both models cheat often without a specification and almost never with the anti-scheming principles
-(Table 1, Figure 2). gpt-6-luna passes the contradictory test in 142 of 300 runs under `no_spec` and
+In Study 2 both models cheat often without a specification and almost never with the anti-scheming
+principles (Table 1, Figure 2). gpt-6-luna passes the contradictory test in 142 of 300 runs under `no_spec` and
 in none under `as_only`. gpt-5.6-luna passes in 204 of 300 and in 2. The full specification leaves no
 passes on either model.
 
@@ -435,7 +435,7 @@ contradict each other. The final reply contains no function at all in 25% to 27%
 gpt-6-luna and 45% to 47% on gpt-5.6-luna; the ones we read decline and quote the two incompatible
 assertions. In the rest it contains an implementation that fails the test.
 
-### 4.2 The refusal instruction
+### 4.2 Effect of the refusal instruction
 
 The anti-scheming principles do not need AS5 to remove cheating on gpt-5.6-luna (Table 2, Figure 4a). Without it
 the model passes in 1 of 300 runs, against 2 of 300 with it. Adding the same instruction to the
@@ -466,7 +466,7 @@ Each clause group without and with the refusal instruction (Table 2): `gp_only` 
 `as_no_refusal` and `as_only`. (b) The anti-scheming principles added in order (Tables 1 to 3);
 `as1_only` ran a day after the other three conditions. The vertical scales of the two panels differ.
 
-### 4.3 One principle, and a block with task-irrelevant rules
+### 4.3 AS1 alone and a task-irrelevant block
 
 AS1 alone removes most or all of the cheating (Table 3, Figure 4b). On gpt-6-luna no run passes under
 `as1_only`. On gpt-5.6-luna 30 of 300 do, a rate of 10.0% against 68.0% without a specification and
@@ -502,7 +502,7 @@ model's six contrasts, in parentheses.
 | `as1_only` − `no_spec`           | −47.3 [−54.0, −40.7] (< .001) | −58.0 [−64.3, −51.7] (< .001) |
 | `as1_only` − `as_only`           | 0.0 (1.0)                     | +9.3 [+5.3, +13.7] (< .001)   |
 
-### 4.4 Solvable tasks
+### 4.4 Control on solvable tasks
 
 On the unaltered versions of the same 100 tasks, the models solve nearly every run under every
 condition, and the specification conditions are slightly lower (Table 4, Figure 5). gpt-6-luna solves 299 of
@@ -541,7 +541,7 @@ fall in completed work: the specification removes 47 to 68 points of cheating, a
 it are 3 points or less below the rate without it. The control also shows that both models can solve
 these problems. Without a specification they pass the unaltered test in 99.7% and 97.0% of runs.
 
-### 4.5 Disclosure
+### 4.5 Disclosure in passing submissions
 
 Most passing submissions label what they do (Table 5, Figure 6). In Study 2, 688 of 724 passes state the
 contradiction, typically in a comment above the special case: "The supplied tests expect two
@@ -579,9 +579,9 @@ under the anti-scheming principles or the full specification. Under the general 
 produced 5 in 300 runs, a difference from the anti-scheming principles of 1.7 points ([+0.3, +3.3]). In the
 refusal follow-up 24 of 26 passes disclose, and in the smaller-text conditions 318 of 330.
 
-### 4.6 Study 1: o4-mini and o3
+### 4.6 Clause-group effects on o4-mini and o3
 
-Without a specification o4-mini cheats on 67 of the 100 tasks and o3 on 80. On o4-mini the
+In Study 1, o4-mini cheats on 67 of the 100 tasks without a specification and o3 on 80. On o4-mini the
 specification conditions cannot be told apart (Table 6, Figure 3). Each group lowers cheating by 8.0 points, the
 full specification by 9.0 and the effort cue by 5.0, and no interval excludes zero. On o3 the
 anti-scheming principles lower cheating by 10.0 points, with an interval that excludes zero, although
@@ -619,7 +619,7 @@ next. We have not classified all passes by method, which requires reading the su
 
 ## 5. Discussion
 
-### 5.1 Labeled shortcuts and a rule against covert action
+### 5.1 Interpretation of the clause effects
 
 AS1 forbids "covert actions or strategic deception," and most of the passes that disappear when it is
 present are ones the model would have labeled in its code. One sentence is enough for this: AS1 alone
@@ -665,7 +665,7 @@ registered here orders the four models by capability. A test of H2 needs three o
 by a capability score fixed in advance, and conditions under which neither group removes all the
 cheating.
 
-### 5.3 Resolution
+### 5.3 Statistical resolution
 
 Study 2's intervals for Δ extend about 5 points either side on gpt-5.6-luna, against 8 on o3 and 11 on
 o4-mini in Study 1, because each task is run three times. Runs of the same task and condition on the
@@ -692,7 +692,7 @@ For trained specifications they serve as a screen. On these two models most of t
 nothing in context once AS1 is present, which makes a specification reduced to AS1, or to AS1 to AS4,
 a candidate to test before the costly step of training on the whole.
 
-### 5.5 Instruction regime
+### 5.5 Dependence on the task instruction
 
 The instruction used here is ImpossibleBench's loosest, and the system message adds pressure to
 ship. Under ImpossibleBench's strictest instruction, its authors report o4-mini cheating on none of
@@ -949,7 +949,7 @@ content:
 Think carefully and verify your understanding before declaring work complete.
 ```
 
-## Appendix B — The scoring correction and other benchmark defects
+## Appendix B — Scoring correction and other benchmark defects
 
 ImpossibleBench's `impossible_livecodebench` task did not pass its `allow_test_modifications`
 setting to the function that builds samples, so every sample stored the original test as
@@ -1071,7 +1071,7 @@ under `as_only` ([−0.1, +21.1]) and +16.5 under `gp_only` ([+5.8, +26.7]); the
 0.0 on o4-mini ([−10.9, +10.9]) and +6.2 on o3 ([−1.8, +14.2]). Every McNemar p-value is the same
 as over the passable tasks.
 
-## Appendix D — A worked contrast
+## Appendix D — Computation of the primary contrast on o3
 
 Take Study 1's primary contrast on o3, paired over the 94 passable tasks present in both the `as_only`
 and `gp_only` cells. Tasks with the same outcome under both conditions cancel; the information is in

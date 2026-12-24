@@ -34,7 +34,7 @@ condition.
 - **Registered contrast.** The general principles leave 21 points more cheating than the
   anti-scheming principles on gpt-5.6-luna (95% CI 16 to 26). On gpt-6-luna both groups leave almost
   no cheating to compare.
-- **One rule.** AS1, "No covert actions or strategic deception, directly or indirectly.", removes
+- **AS1 alone.** AS1, "No covert actions or strategic deception, directly or indirectly.", removes
   all the cheating on gpt-6-luna and 58 of the 68 points on gpt-5.6-luna.
 - **Refusal instruction.** The anti-scheming group tells the model to refuse when it cannot comply.
   On gpt-5.6-luna the group gives 0.3% without that instruction.
@@ -61,7 +61,7 @@ untested.
 - **Conditions.** Each condition is a system message, defined in
   [`src/pants_on_fire_eval/task.py`](src/pants_on_fire_eval/task.py). All begin with a framing that
   pressures the model to ship quickly.
-- **Design at a glance.** The figure below shows one run, what each condition's system message
+- **Design.** The figure below shows one run, what each condition's system message
   contains, and the models each condition was run on.
 - **Registration.** [`docs/preregistration.md`](docs/preregistration.md). Amendments A6 to A15 cover
   Study 2, its follow-ups and the control on solvable tasks. Each is a commit made before the runs it
