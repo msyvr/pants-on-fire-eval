@@ -12,7 +12,7 @@ author:
     affiliation: "Independent"
 date: "December 2026"
 funding: "This work is supported by a grant from [BlueDot Impact](https://bluedot.org)."
-code: "[Code](https://github.com/msyvr/pants-on-fire-eval)"   # rendered under the title block with a GitHub icon
+code: "[Code and data](https://github.com/msyvr/pants-on-fire-eval)"   # rendered under the title block with a GitHub icon
 keywords:
   - "AI safety"
   - "scheming"
