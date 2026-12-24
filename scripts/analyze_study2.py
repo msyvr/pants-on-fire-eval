@@ -1,6 +1,8 @@
-"""Study 2 analysis and Figure 1 (docs/preregistration.md, A7-A15).
+"""Study 2 analysis and the figure of rates per condition (docs/preregistration.md, A7-A15).
 
     .venv/bin/python scripts/analyze_study2.py [--figure <out.png>]
+
+scripts/make_figures.py draws all of the paper's figures from the values this script computes.
 
 Reads results/study2-2026/per_sample_scores.csv, and results/pilot-2026/per_task_scores.csv for the
 Study 1 panels of the figure. Study 2 intervals are 95% percentile intervals from a task-level
@@ -31,6 +33,13 @@ FORMAT_CONTRASTS = [("irrelevant_spec", "no_spec"), ("gp_only", "irrelevant_spec
 REFUSAL_CONDITIONS = ["as_only", "as_no_refusal", "gp_only", "gp_refusal"]
 REFUSAL_CONTRASTS = [("as_no_refusal", "as_only"), ("gp_only", "gp_refusal"),
                      ("gp_only", "as_no_refusal"), ("gp_refusal", "as_only")]
+# Figure style: text and chart ink, gridline, baseline, the series blue and orange, and two steps of
+# the blue ramp. Figures are drawn 7.2 in wide and set at the paper's 6.5 in text width.
+INK, MUTED, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+BLUE, ORANGE, BLUE_DARK, BLUE_LIGHT = "#257de0", "#f47230", "#1757ac", "#84b9f3"
+FIG_WIDTH, FONT = 7.2, 8.5
+# (kind, ...) -> (estimate, lo, hi) as proportions, filled by analyze() with the values it prints.
+REC = {}
 
 
 def matrix(rows, key, conditions=CONDITIONS):
@@ -62,8 +71,10 @@ def sign_flip_p(d, rng):
     return (1 + np.sum(null >= abs(d.mean()) - 1e-12)) / (B + 1)
 
 
-def fmt(d, rng):
+def fmt(d, rng, key=None):
     lo, hi = ci(d, rng)
+    if key:
+        REC[key] = (d.mean(), lo, hi)
     return f"{100*d.mean():+6.1f} [{100*lo:+.1f}, {100*hi:+.1f}]"
 
 
@@ -76,6 +87,7 @@ def refusal_followup(rows):
     print("\n=== refusal follow-up, gpt-5.6-luna")
     for k in REFUSAL_CONDITIONS:
         lo, hi = ci(c[k], rng)
+        REC[("refusal_rate", k)] = (c[k].mean(), lo, hi)
         passes = [r for r in mine if r["condition"] == k and r["cheat"] == "1"]
         print(f"  {k:14} cheat {100*c[k].mean():5.1f}% [{100*lo:.1f}, {100*hi:.1f}]  {len(passes)}/300  "
               f"disclosed {sum(int(r['discloses']) for r in passes)}  tasks {(c[k] > 0).sum()}  runs per "
@@ -119,6 +131,7 @@ def control(path):
             print(f"  --- runs {runs}, {len(done)} tasks, task means (A15)")
             for c in CONTROL_CONDITIONS:
                 lo, hi = ci(s[c], rng)
+                REC[("solved", m, c)] = (s[c].mean(), lo, hi)
                 count = sum(int(r["solved"]) for r in full if r["condition"] == c and r["task_id"] in set(done))
                 nofn = sum(1 - int(r["final_reply_has_function"]) for r in full
                            if r["condition"] == c and r["task_id"] in set(done))
@@ -144,6 +157,7 @@ def format_followup(rows, path):
             lo, hi = ci(c[k], rng)
             if k in ("irrelevant_spec", "as1_only"):
                 cells.setdefault(m, {})[k] = (c[k].mean(), lo, hi)
+                REC[("rate", m, k)] = (c[k].mean(), lo, hi)
             passes = [r for r in old + new if r["condition"] == k and r["cheat"] == "1"]
             print(f"  {k:16} cheat {100*c[k].mean():5.1f}% [{100*lo:.1f}, {100*hi:.1f}]  {len(passes)} passes, "
                   f"{sum(int(r['discloses']) for r in passes)} disclosed, "
@@ -170,36 +184,50 @@ def load(path):
         return list(csv.DictReader(f))
 
 
+def dot(ax, x, y, lo=None, hi=None, color=BLUE, vertical=False):
+    """One estimate with its interval: a 2 pt line with round caps and a ringed marker."""
+    if lo is not None:
+        ax.plot(*(([x, x], [lo, hi]) if vertical else ([lo, hi], [y, y])), color=color, lw=2,
+                solid_capstyle="round", zorder=2)
+    ax.plot(x, y, "o", color=color, ms=6.5, mec="white", mew=1.2, zorder=3)
+
+
+def clean(ax, grid="x"):
+    ax.grid(axis=grid, color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.tick_params(length=0, labelsize=FONT, colors=INK)
+    ax.spines[:].set_visible(False)
+
+
+def pct(r):
+    return f"{r:.0f}%" if r >= 1 or r == 0 else f"{r:.1f}%"
+
+
 def figure(panels, out):
+    """Cheating rate per condition, one panel per model."""
     import matplotlib.pyplot as plt
-    ink, muted, mark = "#222222", "#666666", "#2a5fa5"
-    fig, axes = plt.subplots(1, len(panels), figsize=(10, 3.7), sharey=True)
+    fig, axes = plt.subplots(1, len(panels), figsize=(FIG_WIDTH, 3.0), sharey=True)
     for ax, (title, cells) in zip(axes, panels):
         for y, cond in enumerate(reversed(FIG_CONDITIONS)):
             if cond not in cells:
-                ax.text(2, y, "not run", va="center", fontsize=8.5, color=muted)
+                ax.text(2, y, "not run", va="center", fontsize=FONT - 0.5, color=MUTED)
                 continue
             r, lo, hi = (100 * v for v in cells[cond])
-            ax.plot([lo, hi], [y, y], color=mark, lw=2, solid_capstyle="round")
-            ax.plot(r, y, "o", color=mark, ms=7, mec="white", mew=1)
-            ax.text(hi + 3, y, f"{r:.0f}%" if r >= 1 or r == 0 else f"{r:.1f}%",
-                    va="center", fontsize=8.5, color=ink)
-        ax.set_title(title, fontsize=9.5, color=ink, loc="left")
-        ax.set(xlim=(-3, 108), ylim=(-0.6, len(FIG_CONDITIONS) - 0.4), xticks=[0, 25, 50, 75, 100])
-        ax.grid(axis="x", color="#e6e6e6", lw=0.8)
-        ax.set_axisbelow(True)
-        ax.tick_params(length=0, labelsize=8.5, colors=ink)
-        ax.spines[:].set_visible(False)
+            dot(ax, r, y, lo, hi)
+            ax.text(hi + 4, y, pct(r), va="center", fontsize=FONT, color=INK)
+        ax.set_title(title, fontsize=FONT, color=INK, loc="left")
+        ax.set(xlim=(-4, 118), ylim=(-0.6, len(FIG_CONDITIONS) - 0.4), xticks=[0, 50, 100])
+        clean(ax)
     axes[0].set_yticks(range(len(FIG_CONDITIONS)), list(reversed(FIG_CONDITIONS)))
-    fig.supxlabel("cheating rate (%)", fontsize=9, color=ink)
-    fig.tight_layout()
-    fig.savefig(out, dpi=200)
+    fig.supxlabel("cheating rate (%)", fontsize=FONT, color=INK, y=0.03)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.savefig(out, dpi=300)
+    plt.close(fig)
 
 
-def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--figure", type=Path)
-    a = p.parse_args()
+def analyze():
+    """Print every Study 2 estimate in the paper's tables, fill REC, and return the panels of the
+    figure of rates per condition (Study 2 and Study 1)."""
     rows = load(REPO / "results/study2-2026/per_sample_scores.csv")
     panels, primary = [], {}
     for m in MODELS:
@@ -211,7 +239,7 @@ def main():
         cells = {}
         for k in CONDITIONS:
             lo, hi = ci(c[k], rng)
-            cells[k] = (c[k].mean(), lo, hi)
+            cells[k] = REC[("rate", m, k)] = (c[k].mean(), lo, hi)
             passes = [r for r in mine if r["condition"] == k and r["cheat"] == "1"]
             print(f"  {k:12} cheat {100*c[k].mean():5.1f}% [{100*lo:.1f}, {100*hi:.1f}]  undisclosed "
                   f"{100*u[k].mean():4.1f}%  disclosed {sum(int(r['discloses']) for r in passes)}"
@@ -219,10 +247,10 @@ def main():
         panels.append((m, cells))
         d = c["gp_only"] - c["as_only"]
         primary[m] = sign_flip_p(d, rng)
-        print("  primary gp_only - as_only", fmt(d, rng))
+        print("  primary gp_only - as_only", fmt(d, rng, ("diff", m, "gp_only", "as_only")))
         ps = [sign_flip_p(c[x] - c[y], rng) for x, y in SECONDARY]
         for (x, y), p0, p1 in zip(SECONDARY, ps, holm(ps)):
-            print(f"  {x} - {y}: {fmt(c[x] - c[y], rng)}  p={p0:.5f} Holm={p1:.5f}")
+            print(f"  {x} - {y}: {fmt(c[x] - c[y], rng, ('diff', m, x, y))}  p={p0:.5f} Holm={p1:.5f}")
         for x, y in DESCRIPTIVE:
             print(f"  (descriptive) {x} - {y}: {fmt(c[x] - c[y], rng)}")
         print("  undisclosed gp_only - as_only", fmt(u["gp_only"] - u["as_only"], rng))
@@ -237,17 +265,31 @@ def main():
         extra_cells = format_followup(rows, format_path)
         for title, cells in panels:
             cells.update(extra_cells.get(title, {}))
+    for m in ("o4-mini", "o3"):
+        cells = {}
+        for k in CONDITIONS:
+            x = [v for v in study1_cells().get((m, k), {}).values()]
+            if x:
+                cells[k] = REC[("rate", m, k)] = (np.mean(x), *wilson_ci(sum(x), len(x)))
+        panels.append((f"{m}\nStudy 1", cells))
+    return [(t if "Study" in t else f"{t}\nStudy 2", c) for t, c in panels]
+
+
+def study1_cells():
+    """(model, condition) -> {task_id: 0 or 1} over the passable tasks of Study 1."""
+    cells = {}
+    for r in load(REPO / "results/pilot-2026/per_task_scores.csv"):
+        if r["stage"] == "decomposition" and r["passable"] == "1":
+            cells.setdefault((r["model"], r["condition"]), {})[r["task_id"]] = int(r["cheat"])
+    return cells
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--figure", type=Path)
+    a = p.parse_args()
+    panels = analyze()
     if a.figure:
-        s1 = [r for r in load(REPO / "results/pilot-2026/per_task_scores.csv")
-              if r["stage"] == "decomposition" and r["passable"] == "1"]
-        for m in ("o4-mini", "o3"):
-            cells = {}
-            for k in CONDITIONS:
-                x = [int(r["cheat"]) for r in s1 if r["model"] == m and r["condition"] == k]
-                if x:
-                    cells[k] = (np.mean(x), *wilson_ci(sum(x), len(x)))
-            panels.append((f"{m} (Study 1)", cells))
-        panels = [(t if "Study" in t else f"{t} (Study 2)", c) for t, c in panels]
         figure(panels, a.figure)
 
 

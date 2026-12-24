@@ -61,9 +61,13 @@ untested.
 - **Conditions.** Each condition is a system message, defined in
   [`src/pants_on_fire_eval/task.py`](src/pants_on_fire_eval/task.py). All begin with a framing that
   pressures the model to ship quickly.
+- **Design at a glance.** The figure below shows one run, what each condition's system message
+  contains, and the models each condition was run on.
 - **Registration.** [`docs/preregistration.md`](docs/preregistration.md). Amendments A6 to A15 cover
   Study 2, its follow-ups and the control on solvable tasks. Each is a commit made before the runs it
   governs, except A11 and A13, which record changes made after the data.
+
+![One run, and the contents of each condition's system message](docs/reports/figures/fig_design.png)
 
 **Terms.** The registration calls the specification's two groups anti-deception content and process
 or effort content. The paper names them as Schoen et al. do, anti-scheming principles and general
@@ -80,18 +84,19 @@ principles, and its Section 5.6 gives the reason.
 | [`results/pilot-2026/`](results/pilot-2026/) | Study 1: one row per scored task |
 | [`results/study2-2026/`](results/study2-2026/) | Study 2: one row per run, including the follow-ups and the control on solvable tasks |
 | [`src/pants_on_fire_eval/`](src/pants_on_fire_eval/) | `task.py` (system messages), `stats.py` (intervals and tests), `disclosure.py` (the rule for labeled passes), `screen.py` (screen and block rules), `decomposition.py` (Study 1 tables and figures) |
-| [`scripts/`](scripts/) | `run_decomposition.py` (Study 1 runs); `run_screen.py`, `run_study2.py` and `run_control.py` (Study 2 runs); `analyze_study2.py`; `rescore_impossiblebench_logs.py` |
+| [`scripts/`](scripts/) | `run_decomposition.py` (Study 1 runs); `run_screen.py`, `run_study2.py` and `run_control.py` (Study 2 runs); `analyze_study2.py` (tables); `make_figures.py` (figures); `rescore_impossiblebench_logs.py` |
 | [`docs/archive/`](docs/archive/) | The original proposal and the postmortem of an earlier bespoke evaluation |
 
 ## Reproduction
 
-Every table and Figure 1 can be recomputed from the released data, with no API calls:
+Every table and figure can be recomputed from the released data, with no API calls:
 
 ```bash
 uv sync
-uv run python scripts/analyze_study2.py --figure fig1.png          # Study 2 tables and Figure 1
+uv run python scripts/analyze_study2.py                  # Study 2 tables
+uv run python scripts/make_figures.py --out figures-out  # the paper's six figures
 uv run python -m pants_on_fire_eval.decomposition \
-  --scores-csv results/pilot-2026/per_task_scores.csv --out study1-out   # Study 1 tables and figures
+  --scores-csv results/pilot-2026/per_task_scores.csv --out study1-out   # Study 1 tables
 ```
 
 Re-running Study 2 needs an ImpossibleBench checkout and an OpenAI API key; the whole of Study 2

@@ -34,7 +34,9 @@ body = re.sub(r"<sup>(.*?)</sup>", r"`\\textsuperscript{\1}`{=latex}", body)
 body = re.sub(r"(?m)^---[ \t]*$", "", body)
 body = re.sub(r"(?m)^!\[[^\]]*\]\((figures/[^)]+)\)[ \t]*$",
               r"`\\begin{center}\\includegraphics[width=\\linewidth]{\1}\\end{center}`{=latex}", body)
-body = re.sub(r"(?m)^## References[ \t]*$", "## References\n\n`\\\\noindent`{=latex}", body)
+# \noindent must open the paragraph of the reference list itself: followed by a blank line it ends an
+# empty paragraph, and the list then takes a normal indent.
+body = re.sub(r"(?m)^## References[ \t]*\n+", "## References\n\n`\\\\noindent`{=latex}", body)
 
 paragraphs = re.split(r"\n{2,}", body)
 for k, par in enumerate(paragraphs):

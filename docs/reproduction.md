@@ -8,14 +8,17 @@ No API calls are needed. From the repository root:
 
 ```bash
 uv sync
-uv run python scripts/analyze_study2.py --figure fig1.png
+uv run python scripts/analyze_study2.py
+uv run python scripts/make_figures.py --out figures-out
 uv run python -m pants_on_fire_eval.decomposition \
   --scores-csv results/pilot-2026/per_task_scores.csv --out study1-out
 ```
 
-The first command prints every Study 2 rate, interval and contrast in the paper (Tables 1 to 5) and
-draws Figure 1. The second prints the Study 1 tables and draws its figures; it excludes the three
-unpassable tasks unless given `--include-unpassable`.
+The first command prints every Study 2 rate, interval and contrast in the paper (Tables 1 to 5). The
+second draws the paper's six figures; without `--out` it writes them to `docs/reports/figures/`. Its
+Study 2 values come from the first script with the same seed, so the plotted intervals equal the
+tables'. The third prints the Study 1 tables and draws that study's working figures; it excludes the
+three unpassable tasks unless given `--include-unpassable`.
 
 ## Experiment setup
 

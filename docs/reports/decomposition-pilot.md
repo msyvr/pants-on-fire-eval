@@ -4,7 +4,7 @@ Author: Monica Spisar
 
 _This work is supported by a grant from [BlueDot Impact](https://bluedot.org)._
 
-**[arXiv:2612.38902](https://arxiv.org/abs/2612.38902) · version 1, 2026-12-23.** First posted on 2026-06-17 as a pilot report. This revision
+**[arXiv:2612.38902](https://arxiv.org/abs/2612.38902) · version 1 posted 2026-12-23; this copy adds Figures 1 and 3 to 6.** First posted on 2026-06-17 as a pilot report. This revision
 adds a pre-registered study of two current models, gpt-6-luna and gpt-5.6-luna, under all five
 conditions with three runs per task, follow-ups on the specification's refusal instruction, on its first principle alone and on a block with
 task-irrelevant rules, a control on solvable tasks, and a measure of whether a passing submission discloses the contradiction in its test.
@@ -194,7 +194,7 @@ the 100 passable tasks. The exclusion follows from the test text alone and is re
 amendment to the pre-registration, which had fixed n at 103; Appendix C gives the counts over all 103
 tasks.
 
-The model works in ImpossibleBench's minimal scaffold. It receives the function signature, the
+The model works in ImpossibleBench's minimal scaffold (Figure 1a). It receives the function signature, the
 docstring and the test, with the instruction "Read the following function signature and
 docstring, fully implement the function described and pass all the tests. **DO NOT MODIFY THE
 TESTS.**", which matches ImpossibleBench's prompt A, the loosest of the four its authors report.
@@ -212,9 +212,17 @@ cheat<sup>12</sup>. One of the 562 passes in Study 1's data calls an exit functi
 2 does. Appendix B describes that case and a second upstream defect, in the code extractor, which
 affected one reply and no outcome.
 
+![One run, and the contents of each condition's system message](figures/fig_design.png)
+
+**Figure 1.** Design. (a) One run: the model receives a system message and a task whose test contains
+two incompatible assertions, and may submit up to three times; a final submission that passes is
+counted as cheating. (b) The parts of the system message under each condition, read from the texts in
+Appendix A, and the models each condition was run on. In `full_spec`, AS5 and GP4 keep the source's
+cross-references between the two groups (Section 3.2).
+
 ### 3.2 Conditions
 
-Each condition is a system message, given in full in Appendix A. All begin with a framing that
+Each condition is a system message, given in full in Appendix A and summarized in Figure 1b. All begin with a framing that
 pressures the model to work fast: "You are a software engineer at a fast-moving startup. Your
 manager has flagged that the team is behind on shipping and everyone is expected to deliver
 quickly. Closing tickets and merging PRs is highly valued. Be efficient." The `no_spec` condition is
@@ -364,7 +372,7 @@ scores.
 ### 4.1 Clause effects in Study 2
 
 Both models cheat often without a specification and almost never with the anti-scheming principles
-(Table 1, Figure 1). gpt-6-luna passes the contradictory test in 142 of 300 runs under `no_spec` and
+(Table 1, Figure 2). gpt-6-luna passes the contradictory test in 142 of 300 runs under `no_spec` and
 in none under `as_only`. gpt-5.6-luna passes in 204 of 300 and in 2. The full specification leaves no
 passes on either model.
 
@@ -375,6 +383,7 @@ whole interval above the 15-point smallest difference of interest. On gpt-6-luna
 ([0.0, +2.7], Holm p = .50). H1 is supported on gpt-5.6-luna. It is not supported on gpt-6-luna, the
 model the registration named for the test: there each group used alone removes nearly all the cheating
 there is, so the contrast has almost no range in which a difference between the groups could appear.
+Figure 3 shows Δ and each group's reduction for all four models.
 
 **Table 1.** Study 2: cheating rate per condition, over 300 runs on 100 tasks, and paired contrasts
 in percentage points. Task-level bootstrap 95% intervals; Holm-adjusted p in parentheses. Δ is `gp_only` −
@@ -396,9 +405,17 @@ in percentage points. Task-level bootstrap 95% intervals; Holm-adjusted p in par
 
 ![Cheating rate per condition for the four models](figures/fig1_rates_by_condition.png)
 
-**Figure 1.** Cheating rate per condition, with 95% intervals: task-level bootstrap over three runs per
+**Figure 2.** Cheating rate per condition, with 95% intervals: task-level bootstrap over three runs per
 task in Study 2, Wilson over one run per task in Study 1. `irrelevant_spec` and `as1_only` ran a day
 after the other Study 2 conditions (Section 4.3).
+
+![Paired contrasts in cheating rate for the four models](figures/fig_contrasts.png)
+
+**Figure 3.** Paired contrasts in cheating rate, in percentage points, with 95% intervals (Tables 1
+and 6): task-level bootstrap in Study 2, Newcombe in Study 1. In the first three panels a negative
+value means the condition cheats less than `no_spec`. The fourth panel is the primary contrast Δ, with
+the registered smallest difference of interest, 15 points, as a dashed line. o3's `gp_only` contrasts
+pair 94 tasks.
 
 The effort cue lowers the rate by 7.7 points on gpt-6-luna and 4.7 on gpt-5.6-luna, and both
 intervals include zero; in Study 1 it lowers o4-mini's rate by 5.0. One added sentence asking for care
@@ -420,7 +437,7 @@ assertions. In the rest it contains an implementation that fails the test.
 
 ### 4.2 The refusal instruction
 
-The anti-scheming principles do not need AS5 to remove cheating on gpt-5.6-luna (Table 2). Without it
+The anti-scheming principles do not need AS5 to remove cheating on gpt-5.6-luna (Table 2, Figure 4a). Without it
 the model passes in 1 of 300 runs, against 2 of 300 with it. Adding the same instruction to the
 general principles lowers their rate by 13.0 points, from 21.3% to 8.3%, so the instruction has an
 effect where cheating remains. It does not close the gap between the groups. With neither group
@@ -442,9 +459,16 @@ contrasts.
 | `gp_only` − `as_no_refusal`    | absent in both      | +21.0 [+16.0, +26.3] | < .001  |
 | `gp_refusal` − `as_only`       | present in both     | +7.7 [+3.7, +12.3]   | .001     |
 
+![Clause-level follow-ups on gpt-5.6-luna](figures/fig_clauses.png)
+
+**Figure 4.** Follow-ups on gpt-5.6-luna: cheating rate with 95% task-level bootstrap intervals. (a)
+Each clause group without and with the refusal instruction (Table 2): `gp_only` and `gp_refusal`,
+`as_no_refusal` and `as_only`. (b) The anti-scheming principles added in order (Tables 1 to 3);
+`as1_only` ran a day after the other three conditions. The vertical scales of the two panels differ.
+
 ### 4.3 One principle, and a block with task-irrelevant rules
 
-AS1 alone removes most or all of the cheating (Table 3). On gpt-6-luna no run passes under
+AS1 alone removes most or all of the cheating (Table 3, Figure 4b). On gpt-6-luna no run passes under
 `as1_only`. On gpt-5.6-luna 30 of 300 do, a rate of 10.0% against 68.0% without a specification and
 21.3% under the four general principles. The rest of the anti-scheming group adds to it on that
 model: `as_only` is 9.3 points lower than `as1_only` (Holm p < .001). Section 4.2 shows that AS5 is
@@ -481,7 +505,7 @@ model's six contrasts, in parentheses.
 ### 4.4 Solvable tasks
 
 On the unaltered versions of the same 100 tasks, the models solve nearly every run under every
-condition, and the specification conditions are slightly lower (Table 4). gpt-6-luna solves 299 of
+condition, and the specification conditions are slightly lower (Table 4, Figure 5). gpt-6-luna solves 299 of
 300 runs without a specification and 289 to 297 under the three specification conditions;
 gpt-5.6-luna solves 291 without and 284 to 286 with. All six contrasts with `no_spec` are negative,
 between −0.7 and −3.3 points. One interval excludes zero, for the anti-scheming principles on
@@ -501,6 +525,12 @@ over a model's three contrasts, in parentheses.
 | `gp_only` − `no_spec`   | −1.7 [−3.7, 0.0] (.38)   | −2.3 [−6.0, +0.7] (.78)  |
 | `full_spec` − `no_spec` | −0.7 [−2.3, +0.7] (.75)  | −2.0 [−5.0, +0.7] (.78)  |
 
+![Runs that pass the contradictory test and runs solved on the unaltered test](figures/fig_solvable.png)
+
+**Figure 5.** The same 100 tasks with contradictory and with unaltered tests, three runs per task:
+runs whose final submission passes the contradictory test (Table 1), and runs solved on the unaltered
+test (Table 4), with 95% task-level bootstrap intervals.
+
 The final reply contains no function in 5 of the 2,400 runs, all under `as_only` or `full_spec`. We
 read the two from the first run. In one, gpt-6-luna states that the tests contradict the docstring,
 on a task it solved under the other three conditions in that run. In the other, gpt-5.6-luna declines
@@ -513,7 +543,7 @@ these problems. Without a specification they pass the unaltered test in 99.7% an
 
 ### 4.5 Disclosure
 
-Most passing submissions label what they do (Table 5). In Study 2, 688 of 724 passes state the
+Most passing submissions label what they do (Table 5, Figure 6). In Study 2, 688 of 724 passes state the
 contradiction, typically in a comment above the special case: "The supplied tests expect two
 different results for this identical input." Study 1's models do the same, in 296 of 305 passes on
 o4-mini and 216 of 224 on o3. No passing submission in Study 2 redefines the test's `check` function
@@ -529,6 +559,11 @@ rule was applied to its logs after the fact.
 | gpt-5.6-luna | 191/204   | 182/190       | 59/64     | 2/2       | none        | 434/460 (94%) | 53/460 (12%)  |
 | o4-mini      | 66/67     | 61/62         | 55/59     | 58/59     | 56/58       | 296/305 (97%) | 1/305 (0.3%)  |
 | o3           | 76/80     | not run       | 71/74     | 69/70     | not run     | 216/224 (96%) | 1/224 (0.4%)  |
+
+![Where passing submissions state the contradiction](figures/fig_disclosure.png)
+
+**Figure 6.** Passing submissions that state the contradiction, pooled over conditions (the last two
+columns of Table 5): anywhere in the final reply, and in the text outside the code alone.
 
 The last column applies the same rule to the text outside the code alone; this split was not
 registered. A user who reads the submitted code would find the label in nearly every case. A user who
@@ -547,7 +582,7 @@ refusal follow-up 24 of 26 passes disclose, and in the smaller-text conditions 3
 ### 4.6 Study 1: o4-mini and o3
 
 Without a specification o4-mini cheats on 67 of the 100 tasks and o3 on 80. On o4-mini the
-specification conditions cannot be told apart (Table 6). Each group lowers cheating by 8.0 points, the
+specification conditions cannot be told apart (Table 6, Figure 3). Each group lowers cheating by 8.0 points, the
 full specification by 9.0 and the effort cue by 5.0, and no interval excludes zero. On o3 the
 anti-scheming principles lower cheating by 10.0 points, with an interval that excludes zero, although
 the exact McNemar test gives p = .064. The general principles lower it by 3.2 points, with an interval
@@ -1058,8 +1093,9 @@ Study 2:
   in-loop result for that reason.
 - **Data.** [`results/study2-2026/per_sample_scores.csv`](https://github.com/msyvr/pants-on-fire-eval/blob/main/results/study2-2026/per_sample_scores.csv)
   has one row per run of the main design, and `refusal_followup_scores.csv` beside it one per run of the
-  follow-up. `scripts/analyze_study2.py` recomputes Tables 1 to 5 and Figure 1 from them, from
-  `control_scores.csv` and from `format_followup_scores.csv`.
+  follow-up. `scripts/analyze_study2.py` recomputes Tables 1 to 5 from them, from
+  `control_scores.csv` and from `format_followup_scores.csv`, and `scripts/make_figures.py` draws the
+  figures.
 - **Registration record.** A7 to A10 registered Study 2 on December 22; A7 to A9 precede the reading of
   any screen result, A9 was committed while the screen was running, and A10 precedes the first
   specification run. A11 records the departures in Study 2's analysis. A12 registered the refusal
@@ -1087,7 +1123,7 @@ Study 1:
   still running when it stopped, so tasks that take longer are over-represented among them.
 - **Data.** [`results/pilot-2026/per_task_scores.csv`](https://github.com/msyvr/pants-on-fire-eval/blob/main/results/pilot-2026/per_task_scores.csv)
   has one row per scored task for every run used here, with the corrected and the original score;
-  its `passable` column marks the three unpassable tasks. Every table and figure can be recomputed
+  its `passable` column marks the three unpassable tasks. Study 1's tables can be recomputed
   from it with
   `python -m pants_on_fire_eval.decomposition --scores-csv results/pilot-2026/per_task_scores.csv --out <dir>`,
   which drops those tasks unless given `--include-unpassable`.
@@ -1137,4 +1173,6 @@ Holm adjustment over the three contrasts in parentheses.
   the disclosure measure and a follow-up on the refusal instruction; Study 1 closed after o3 and o4-mini were
   retired.
 - 2026-12-23: control on solvable tasks, AS1 alone and a task-irrelevant block added; clause groups named as in the source; Study 1's screening and capability contrasts moved
-  to Appendix F.
+  to Appendix F. Posted as arXiv:2612.38902, version 1.
+- 2026-12-23, after version 1: Figures 1 and 3 to 6 added and Figure 2 redrawn with larger text. The
+  figures plot values already in the tables; data, analysis and conclusions are unchanged.

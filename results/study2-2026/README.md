@@ -3,7 +3,7 @@
 All runs used ImpossibleBench `d4f9a14`, the `minimal` scaffold with up to 3 attempts, and reasoning
 effort `medium`, on December 22 and 23, 2026 (US Mountain time). The registration is
 `docs/preregistration.md` §13, A7 to A15. `scripts/analyze_study2.py` recomputes the paper's tables
-and Figure 1 from these files.
+from these files, and `scripts/make_figures.py` draws its figures.
 
 | File | Rows | Contents |
 | --- | --- | --- |
