@@ -2,7 +2,8 @@
 
 Code, data and pre-registration for the paper
 [_Which Clauses Reduce Cheating? Decomposing an Anti-Scheming Specification on Impossible Coding
-Tasks_](docs/reports/decomposition-pilot.md) ([pdf](docs/reports/decomposition-pilot.pdf)).
+Tasks_](docs/reports/decomposition-pilot.md)
+([arXiv:2612.38902](https://arxiv.org/abs/2612.38902), [pdf](docs/reports/decomposition-pilot.pdf)).
 
 An anti-scheming specification tells a model, in a list of clauses, not to act covertly or deceive.
 [Schoen et al. (2025)](https://arxiv.org/abs/2509.15541) show that training models on such a
@@ -106,6 +107,20 @@ Setup, commands and the paper build are in [`docs/reproduction.md`](docs/reprodu
 - **Evaluation awareness.** Whether compliance with a rule read in context depends on a model's sense
   of being evaluated is the subject of a sibling project,
   [llms-en-garde](https://github.com/msyvr/llms-en-garde).
+
+## Citation
+
+```bibtex
+@misc{spisar2026clauses,
+  title         = {Which Clauses Reduce Cheating? Decomposing an Anti-Scheming Specification on Impossible Coding Tasks},
+  author        = {Spisar, Monica},
+  year          = {2026},
+  eprint        = {2612.38902},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2612.38902}
+}
+```
 
 ## Sources
 

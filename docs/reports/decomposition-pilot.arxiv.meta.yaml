@@ -1,4 +1,4 @@
-# arXiv submission build: same as decomposition-pilot.meta.yaml without the working-draft label.
+# arXiv submission build: same as decomposition-pilot.meta.yaml with a plain date and no arXiv number.
 # Build: META=decomposition-pilot.arxiv.meta.yaml PDF_OUT=<path>.pdf ./render.sh
 # PDF-only metadata for the title block — see render.sh / arxiv.typ.
 # The committed .md keeps title/author/abstract as body content so GitHub renders
