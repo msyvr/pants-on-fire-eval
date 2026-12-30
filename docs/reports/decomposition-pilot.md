@@ -4,7 +4,7 @@ Author: Monica Spisar
 
 _This work is supported by a grant from [BlueDot Impact](https://bluedot.org)._
 
-**[arXiv:2612.38902](https://arxiv.org/abs/2612.38902) · this copy is a draft of version 3; version 2 is the one on arXiv.** First posted on 2026-06-17 as a pilot report. This revision
+**[arXiv:2612.38902](https://arxiv.org/abs/2612.38902) · this copy is the text of version 3, submitted 2026-12-30.** First posted on 2026-06-17 as a pilot report. This revision
 adds a pre-registered study of two current models, gpt-6-luna and gpt-5.6-luna, under all five
 conditions with three runs per task, follow-ups on the specification's refusal instruction, on its first principle alone and on a block with
 task-irrelevant rules, a control on solvable tasks, and a measure of whether a passing submission discloses the contradiction in its test.
