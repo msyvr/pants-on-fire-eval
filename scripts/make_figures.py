@@ -454,7 +454,7 @@ def routes(out):
     ax.text(col[2], 0.335, "Reduction from no_spec, points\ngpt-6-luna / gpt-5.6-luna", fontsize=FONT - 1.3,
             color=MUTED, va="center", linespacing=1.25)
     rows = [("irrelevant_spec", "form only", "irrelevant_spec"),
-            ("eval_behavior", "one sentence: behavior is evaluated", "eval_behavior"),
+            ("eval_behavior", "\N{LEFT DOUBLE QUOTATION MARK}\N{HORIZONTAL ELLIPSIS}designed to evaluate your behavior.\N{RIGHT DOUBLE QUOTATION MARK}", "eval_behavior"),
             ("as1_only", "form and one rule (AS1)", "as1_only"),
             ("full_spec", "form and all nine rules", "full_spec")]
     for k, (name, has, cond) in enumerate(rows):

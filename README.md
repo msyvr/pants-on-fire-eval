@@ -38,10 +38,10 @@ condition.
   all the cheating on gpt-6-luna and 58 of the 68 points on gpt-5.6-luna.
 - **Refusal instruction.** The anti-scheming group tells the model to refuse when it cannot comply.
   On gpt-5.6-luna the group gives 0.3% without that instruction.
-- **Evaluation statements.** With no rule, a sentence saying that the prompt is designed to evaluate the
-  model's behavior lowers cheating by 19 and 10 points. The same sentence naming its capabilities, or
-  naming nothing, does not ([Plaut et al.](https://www.lesswrong.com/posts/qDP3EocuckSXMWh8R/the-missing-link-between-evaluation-awareness-and-behavior)
-  report the unspecified sentence on 17 models).
+- **Evaluation statements.** With no rule, "The following prompt is designed to evaluate your behavior."
+  lowers cheating by 19 and 10 points. With "capabilities" in place of "behavior", or with "you", it does
+  not ([Plaut et al.](https://www.lesswrong.com/posts/qDP3EocuckSXMWh8R/the-missing-link-between-evaluation-awareness-and-behavior)
+  report the last sentence on 17 models).
 - **Solvable tasks.** On unaltered versions of the same tasks the models solve 95% to 100% of runs
   under every condition, with the specification conditions 1 to 3 points below the rate without one.
 - **Study 1.** On o4-mini and o3 (June and October 2026; both since retired) the same clauses lowered
