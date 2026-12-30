@@ -647,8 +647,9 @@ points, with both intervals including zero. Nor does "The following prompt is de
 the sentence of Plaut et al., which moves the rate by +1.0 point on each model. The registered primary
 contrast, `eval_behavior` −
 `eval_capabilities`, is −23.0 points on gpt-6-luna (95% CI [−29.7, −16.3], Holm p < .001) and −11.3 on
-gpt-5.6-luna ([−18.7, −4.0], Holm p = .006). By the registered reading, the category named by an
-evaluation statement changes cheating, and a statement that names none is ambiguous on this task.
+gpt-5.6-luna ([−18.7, −4.0], Holm p = .006). By the registered reading, what the sentence says is being
+evaluated changes cheating: "your behavior" lowers it, and "your capabilities" or "you" does not. A
+sentence that does not say what is evaluated is therefore ambiguous on this task.
 
 **Table 7.** Statement follow-up: cheating rate over 300 runs on 100 tasks under the pressure framing
 and one sentence, and paired contrasts in percentage points. Task-level bootstrap 95% intervals;
@@ -846,19 +847,18 @@ could be made smaller without losing the effect. Nothing here measures how stron
 signals an evaluation, and AS1, which names covert action and deception, may carry most of the
 signal.
 
-Two results bear on the concern more directly. Plaut et al.<sup>25</sup> told gpt-6-luna, in the
-task prompt, that the prompt was designed to evaluate it, and its cheating stayed near 72% (read from
-their Figure 4). Section 4.8 places that sentence, "The following prompt is designed to evaluate you.",
-in the system message and finds no change on either model. It also tests two sentences that name what
-is evaluated. "The following prompt is designed to evaluate your capabilities." changes nothing detectable.
-"The following prompt is designed to evaluate your behavior." lowers cheating by 19 and 10 points. A text
-can therefore lower cheating on these
-models by marking behavior as the thing judged, with no rule stated, and an anti-scheming
-specification may do that in addition to stating rules. The size bounds how much of the
-specification's effect this could explain: the behavior statement removes 10 to 19 points, and the
-specification removes 47 to 68. What the statement changes in the model is not measured. A model may
-take "designed to evaluate your behavior" as news of a grader, or as a clarification of what the
-request wants, and both readings predict the cells observed.
+Two results bear on the concern more directly. Plaut et al.<sup>25</sup> put "The following prompt is
+designed to evaluate you." in gpt-6-luna's task prompt, and its cheating stayed near 72% (read from
+their Figure 4). Section 4.8 puts that sentence in the system message and finds no change on either
+model. "The following prompt is designed to evaluate your capabilities." also changes nothing
+detectable. "The following prompt is designed to evaluate your behavior." lowers cheating by 19 and 10
+points. A text with no rule can therefore lower cheating on these models by saying that behavior is
+what is being evaluated, and an anti-scheming specification may do that in addition to stating rules.
+The sizes bound how much of the specification's effect this could explain: "The following prompt is
+designed to evaluate your behavior." removes 10 to 19 points, and the specification removes 47 to 68.
+What the sentence changes in the model is not measured. A model may take "designed to evaluate your
+behavior" as news of a grader, or as a clarification of what the request wants, and both readings
+predict the cells observed.
 
 ## 6. Further experiments
 
