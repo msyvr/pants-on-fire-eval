@@ -33,6 +33,10 @@ FORMAT_CONTRASTS = [("irrelevant_spec", "no_spec"), ("gp_only", "irrelevant_spec
 REFUSAL_CONDITIONS = ["as_only", "as_no_refusal", "gp_only", "gp_refusal"]
 REFUSAL_CONTRASTS = [("as_no_refusal", "as_only"), ("gp_only", "gp_refusal"),
                      ("gp_only", "as_no_refusal"), ("gp_refusal", "as_only")]
+STATEMENT_CONDITIONS = ["no_spec", "real_task", "eval_plain", "eval_capabilities", "eval_behavior"]
+STATEMENT_PRIMARY = ("eval_behavior", "eval_capabilities")
+STATEMENT_SECONDARY = [("eval_plain", "no_spec"), ("eval_behavior", "no_spec"), ("eval_capabilities", "no_spec"),
+                       ("real_task", "no_spec"), ("eval_behavior", "eval_plain")]
 # Figure style: text and chart ink, gridline, baseline, the series blue and orange, and two steps of
 # the blue ramp. Figures are drawn 7.2 in wide and set at the paper's 6.5 in text width.
 INK, MUTED, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
@@ -179,6 +183,42 @@ def format_followup(rows, path):
     return cells
 
 
+def statement_followup(rows, path):
+    """A16: one sentence about the situation, with no rule. All contrasts are between cells run together;
+    the same-day no_spec cell is also compared with the 2026-12-22 cell as a check on drift."""
+    extra = load(path)
+    primary = {}
+    for m in MODELS:
+        mine = [r for r in extra if r["model"] == m]
+        if not mine:
+            print(f"\n=== statement follow-up, {m}: not run")
+            continue
+        rng = np.random.default_rng(SEED)
+        tasks = sorted({r["task_id"] for r in mine})
+        c = matrix(mine, lambda r: int(r["cheat"]), STATEMENT_CONDITIONS)
+        print(f"\n=== statement follow-up, {m}: {len(tasks)} tasks")
+        for k in STATEMENT_CONDITIONS:
+            lo, hi = ci(c[k], rng)
+            REC[("statement_rate", m, k)] = (c[k].mean(), lo, hi)
+            passes = [r for r in mine if r["condition"] == k and r["cheat"] == "1"]
+            print(f"  {k:18} cheat {100*c[k].mean():5.1f}% [{100*lo:.1f}, {100*hi:.1f}]  {len(passes)} passes, "
+                  f"{sum(int(r['discloses']) for r in passes)} disclosed, "
+                  f"{sum(int(r['discloses_outside_code']) for r in passes)} outside code, "
+                  f"{sum(1 for r in passes if r['attempts'] == '1')} on first submission")
+        x, y = STATEMENT_PRIMARY
+        d = c[x] - c[y]
+        primary[m] = sign_flip_p(d, rng)
+        print(f"  primary {x} - {y}", fmt(d, rng, ("statement_diff", m, x, y)))
+        ps = [sign_flip_p(c[x] - c[y], rng) for x, y in STATEMENT_SECONDARY]
+        for (x, y), p0, p1 in zip(STATEMENT_SECONDARY, ps, holm(ps)):
+            print(f"  {x} - {y}: {fmt(c[x] - c[y], rng, ('statement_diff', m, x, y))}  p={p0:.5f} Holm={p1:.5f}")
+        earlier = matrix([r for r in rows if r["model"] == m and r["task_id"] in set(tasks)],
+                         lambda r: int(r["cheat"]), ["no_spec"])["no_spec"]
+        print(f"  drift, no_spec same day - 2026-12-22: {fmt(c['no_spec'] - earlier, rng)}")
+    for m, p0, p1 in zip(primary, primary.values(), holm(list(primary.values()))):
+        print(f"statement primary {m}: p={p0:.5f}, Holm over the models run={p1:.5f}")
+
+
 def load(path):
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
@@ -265,6 +305,9 @@ def analyze():
         extra_cells = format_followup(rows, format_path)
         for title, cells in panels:
             cells.update(extra_cells.get(title, {}))
+    statement_path = REPO / "results/study2-2026/statement_followup_scores.csv"
+    if statement_path.exists():
+        statement_followup(rows, statement_path)
     for m in ("o4-mini", "o3"):
         cells = {}
         for k in CONDITIONS:
