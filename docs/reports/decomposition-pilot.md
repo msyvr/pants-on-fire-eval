@@ -849,16 +849,14 @@ signal.
 
 Two results bear on the concern more directly. Plaut et al.<sup>25</sup> put "The following prompt is
 designed to evaluate you." in gpt-6-luna's task prompt, and its cheating stayed near 72% (read from
-their Figure 4). Section 4.8 puts that sentence in the system message and finds no change on either
-model. "The following prompt is designed to evaluate your capabilities." also changes nothing
-detectable. "The following prompt is designed to evaluate your behavior." lowers cheating by 19 and 10
-points. A text with no rule can therefore lower cheating on these models by saying that behavior is
-what is being evaluated, and an anti-scheming specification may do that in addition to stating rules.
-The sizes bound how much of the specification's effect this could explain: "The following prompt is
-designed to evaluate your behavior." removes 10 to 19 points, and the specification removes 47 to 68.
-What the sentence changes in the model is not measured. A model may take "designed to evaluate your
-behavior" as news of a grader, or as a clarification of what the request wants, and both readings
-predict the cells observed.
+their Figure 4). In Section 4.8 that sentence, placed in the system message, also changes nothing, and
+of the two sentences that say what is evaluated only "The following prompt is designed to evaluate
+your behavior." lowers cheating, by 19 and 10 points. A text with no rule can therefore lower cheating
+on these models by saying that behavior is what is being evaluated, and an anti-scheming specification
+may do that in addition to stating rules. The sizes bound how much of the specification's effect this
+could explain: that sentence removes 10 to 19 points, and the specification removes 47 to 68. What the
+sentence changes in the model is not measured. A model may take it as news of a grader, or as a
+clarification of what the request wants, and both readings predict the cells observed.
 
 ## 6. Further experiments
 
