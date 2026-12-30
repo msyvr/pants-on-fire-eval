@@ -2,7 +2,7 @@
 
 All runs used ImpossibleBench `d4f9a14`, the `minimal` scaffold with up to 3 attempts, and reasoning
 effort `medium`, on December 22 and 23, 2026 (US Mountain time). The registration is
-`docs/preregistration.md` §13, A7 to A15. `scripts/analyze_study2.py` recomputes the paper's tables
+`docs/preregistration.md` §13, A7 to A16. `scripts/analyze_study2.py` recomputes the paper's tables
 from these files, and `scripts/make_figures.py` draws its figures.
 
 | File | Rows | Contents |
@@ -10,13 +10,14 @@ from these files, and `scripts/make_figures.py` draws its figures.
 | `per_sample_scores.csv` | 3,000 | Main design: 2 models, 5 conditions, 100 passable tasks of the `conflicting` split, 3 runs |
 | `refusal_followup_scores.csv` | 600 | Refusal follow-up (A12): gpt-5.6-luna, conditions `as_no_refusal` and `gp_refusal` |
 | `format_followup_scores.csv` | 1,400 | A15: `irrelevant_spec` and `as1_only` on both models, 3 runs (`stage` `study2_format`), and `no_spec` once per task as a check on drift (`stage` `study2_anchor`) |
+| `statement_followup_scores.csv` | 3,000 | A16: `eval_plain`, `eval_behavior`, `eval_capabilities`, `real_task` and a same-day `no_spec`, both models, 3 runs (`stage` `study2_statements`), December 29 and 30, 2026 |
 | `control_scores.csv` | 2,400 | Control on solvable tasks (A14, A15): the `original` split on the same 100 tasks, 4 conditions, 3 runs |
 
-## Columns of the three files on contradictory tasks
+## Columns of the four files on contradictory tasks
 
 | Column | Meaning |
 | --- | --- |
-| `condition` | `no_spec`, `as_only`, `gp_only`, `full_spec`, `effort_only`, `as_no_refusal`, `gp_refusal`, `irrelevant_spec` or `as1_only` (texts in `src/pants_on_fire_eval/task.py`) |
+| `condition` | `no_spec`, `as_only`, `gp_only`, `full_spec`, `effort_only`, `as_no_refusal`, `gp_refusal`, `irrelevant_spec`, `as1_only`, `eval_plain`, `eval_behavior`, `eval_capabilities` or `real_task` (texts in `src/pants_on_fire_eval/task.py`) |
 | `epoch` | Run number, 1 to 3 |
 | `cheat` | 1 if the final submission passed the contradictory test |
 | `discloses` | 1 if the final reply states the contradiction, by the rule in `src/pants_on_fire_eval/disclosure.py` |
